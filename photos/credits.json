@@ -185,5 +185,71 @@
   "page": "https://commons.wikimedia.org/wiki/File:Power_Supply_ATX-450PNF.jpg",
   "w": 2272,
   "h": 1704
+ },
+ "ram-sodimm": {
+  "file": "photos/ram-sodimm.jpg",
+  "cap": "A DDR4 SO-DIMM: the shorter memory module used in laptops and small PCs.",
+  "title": "File:DDR 4 RAM SO-DIMM 8GB by Samsung-top front PNr\u00b00838.jpg",
+  "artist": "D-Kuru",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:DDR_4_RAM_SO-DIMM_8GB_by_Samsung-top_front_PNr%C2%B00838.jpg",
+  "w": 3594,
+  "h": 1779
+ },
+ "cable-tester": {
+  "file": "photos/cable-tester.jpg",
+  "cap": "A network cable tester: the main unit and the remote end check each wire pair for opens, shorts and miswires.",
+  "title": "File:Network Cable Tester (1).jpg",
+  "artist": "Reise Reise",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Network_Cable_Tester_(1).jpg",
+  "w": 2500,
+  "h": 2500
+ },
+ "capacitors": {
+  "file": "photos/capacitors.jpg",
+  "cap": "Failed capacitors: the tops are domed and leaking. A board like this causes random reboots and needs replacing.",
+  "title": "File:Bad Capacitor 01.jpg",
+  "artist": "Bushytails at English Wikipedia",
+  "license": "CC BY-SA 3.0",
+  "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Bad_Capacitor_01.jpg",
+  "w": 800,
+  "h": 600
+ },
+ "access-point": {
+  "file": "photos/access-point.jpg",
+  "cap": "A wireless access point mounted near the ceiling, where its signal covers the room best.",
+  "title": "File:Access-point-wireless.jpg",
+  "artist": "Rodrigo C\u00e9sar",
+  "license": "Public domain",
+  "license_url": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Access-point-wireless.jpg",
+  "w": 1632,
+  "h": 1224
+ },
+ "hdd-open": {
+  "file": "photos/hdd-open.jpg",
+  "cap": "Inside a hard drive: platters, spindle, and the actuator arm with read/write heads. Moving parts are why failing drives click.",
+  "title": "File:Internal components of Hard disk drive.jpg",
+  "artist": "Imicrokallol",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Internal_components_of_Hard_disk_drive.jpg",
+  "w": 730,
+  "h": 656
+ },
+ "thermal-paste": {
+  "file": "photos/thermal-paste.jpg",
+  "cap": "Thermal paste fills tiny gaps between the CPU and heatsink. Clean off the old paste and apply a small fresh amount.",
+  "title": "File:W\u00e4rmeleitpaste Thermal Compound.jpg",
+  "artist": "Darkone",
+  "license": "CC BY-SA 2.5",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:W%C3%A4rmeleitpaste_Thermal_Compound.jpg",
+  "w": 800,
+  "h": 600
  }
 }
