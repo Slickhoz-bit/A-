@@ -1,12 +1,132 @@
 [
- {"id":"ram-sodimm","query":"SO-DIMM"},
- {"id":"rj45","query":"8P8C modular connector"},
- {"id":"cable-tester","query":"cable tester"},
- {"id":"capacitors","query":"capacitor plague"},
- {"id":"battery","query":"swollen battery"},
- {"id":"fuser","query":"fuser printer"},
- {"id":"thermal-paste","query":"thermal grease"},
- {"id":"access-point","query":"wireless access point"},
- {"id":"hdd-open","query":"hard disk drive open"},
- {"id":"loopback","query":"loopback plug"}
+ {
+  "id": "ram-dimm",
+  "title": "File:16 GiB-DDR4-RAM-Riegel RAM019FIX Small Crop 90 PCNT.png",
+  "cap": "A DDR4 desktop DIMM (288 pins). The notch position stops it fitting a DDR5 slot."
+ },
+ {
+  "id": "m2-ssd",
+  "title": "File:Samsung 980 PRO PCIe 4.0 NVMe SSD 1TB-top PNr\u00b00915.jpg",
+  "cap": "An M.2 2280 NVMe SSD. NVMe runs over PCIe lanes, several times faster than SATA."
+ },
+ {
+  "id": "sata",
+  "title": "File:Serial ATA hard disk connected.jpg",
+  "cap": "A 2.5-inch hard drive with the thin SATA data cable (left) and the wider SATA power connector."
+ },
+ {
+  "id": "atx-24",
+  "title": "File:24-pin ATX power plug from a Seasonic PSU 20131105.jpg",
+  "cap": "The 24-pin ATX main power connector that plugs into the motherboard."
+ },
+ {
+  "id": "cpu-socket",
+  "title": "File:LGA Socket 1366.jpg",
+  "cap": "An Intel LGA socket. The pins are in the socket, and the lever and load plate clamp the CPU down."
+ },
+ {
+  "id": "fiber",
+  "title": "File:Lc-sc-fiber-connectors.jpg",
+  "cap": "Fiber connectors: duplex LC (left, small) and SC (right, square push-pull)."
+ },
+ {
+  "id": "usb-c",
+  "title": "File:Two USB-C connectors being held.jpg",
+  "cap": "USB-C plugs are reversible. The shape doesn't tell you the speed or whether it carries video."
+ },
+ {
+  "id": "video-ports",
+  "title": "File:EVGA 02G-P4-2966-KR outputs 20150129.jpg",
+  "cap": "Graphics card outputs: DisplayPort, HDMI and the older DVI."
+ },
+ {
+  "id": "punchdown",
+  "title": "File:Punch-down-tool-Krone-and-110-0a.jpg",
+  "cap": "A punchdown tool with 110 and Krone blades seats wires into jacks and blocks and trims the excess."
+ },
+ {
+  "id": "crimper",
+  "title": "File:Crimpt\u00e5ng f\u00f6r modul\u00e4r kontakt RJ11 och RJ45 Crimping pliers.jpg",
+  "cap": "An RJ45/RJ11 crimper presses the plug's contacts into the wires."
+ },
+ {
+  "id": "toner-probe",
+  "title": "File:Tone-generator-and-wire-tracker-0a.jpg",
+  "cap": "A tone generator (right) and probe (left). Clip the generator to one end and listen for the tone at the other."
+ },
+ {
+  "id": "multimeter",
+  "title": "File:2017 Cyfrowy miernik uniwersalny.jpg",
+  "cap": "A digital multimeter measures voltage, resistance and continuity."
+ },
+ {
+  "id": "esd",
+  "title": "File:Antistatic wrist strap.jpg",
+  "cap": "An anti-static wrist strap. Clip it to bare metal on the case or a grounded mat."
+ },
+ {
+  "id": "toner",
+  "title": "File:Samsung laser toner cartridge front view.jpg",
+  "cap": "A laser toner cartridge. The green roller is the photosensitive drum built into this cartridge."
+ },
+ {
+  "id": "patch-panel",
+  "title": "File:19-inch rackmount Ethernet switches and patch panels.jpg",
+  "cap": "Rack-mounted switches and patch panels. Desk cables land on the panel; short patch cords connect to switch ports."
+ },
+ {
+  "id": "tpm",
+  "title": "File:TPM Asus.jpg",
+  "cap": "A plug-in TPM module on the motherboard's TPM header."
+ },
+ {
+  "id": "psu",
+  "title": "File:Power Supply ATX-450PNF.jpg",
+  "cap": "An ATX power supply with its cables: 24-pin main, CPU, PCIe, SATA and Molex."
+ },
+ {
+  "id": "ram-sodimm",
+  "query": "SO-DIMM laptop memory module",
+  "n": 3
+ },
+ {
+  "id": "rj45",
+  "query": "RJ45 plug ethernet cable",
+  "n": 3
+ },
+ {
+  "id": "cable-tester",
+  "query": "network cable tester",
+  "n": 3
+ },
+ {
+  "id": "capacitors",
+  "query": "bad capacitors",
+  "n": 3
+ },
+ {
+  "id": "battery",
+  "query": "swollen lithium battery smartphone",
+  "n": 3
+ },
+ {
+  "id": "fuser",
+  "query": "fuser unit",
+  "n": 3
+ },
+ {
+  "id": "access-point",
+  "query": "wireless access point",
+  "n": 3
+ },
+ {
+  "id": "hdd-open",
+  "query": "hard disk drive internal",
+  "n": 3
+ },
+ {
+  "id": "thermal-paste",
+  "query": "thermal paste",
+  "n": 3
+ }
 ]

@@ -8,7 +8,7 @@ Candidates go to photos/_candidates/ for review. Final picks go to photos/<id>.<
 with their credits in photos/credits.json. Only CC0, public domain, CC BY and
 CC BY-SA files are accepted.
 """
-import json, os, re, sys, time, urllib.parse, urllib.request
+import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 API = "https://commons.wikimedia.org/w/api.php"
 UA = "APlusStudyBench/1.0 (https://github.com/Slickhoz-bit/A-; study app photo fetch)"
@@ -16,15 +16,19 @@ OK_LICENSE = re.compile(r"^(cc0|public domain|pd\b|pd-|cc by(-sa)? \d)", re.I)
 
 
 def get(url, binary=False):
-    for attempt in range(4):
+    for attempt in range(6):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=60) as r:
                 data = r.read()
             return data if binary else json.loads(data)
+        except urllib.error.HTTPError as e:
+            wait = int(e.headers.get("Retry-After") or 0) or 10 * (attempt + 1)
+            print("  retry", attempt, e.code, "waiting", wait)
+            time.sleep(min(wait, 90))
         except Exception as e:
             print("  retry", attempt, e)
-            time.sleep(3 * (attempt + 1))
+            time.sleep(10 * (attempt + 1))
     raise RuntimeError("failed: " + url)
 
 
@@ -61,8 +65,15 @@ def usable(d):
 
 
 def save(d, path):
+    try:
+        data = get(d["thumb"], binary=True)
+    except Exception as e:
+        print("  SKIP download", d["title"], e)
+        return False
     with open(path, "wb") as f:
-        f.write(get(d["thumb"], binary=True))
+        f.write(data)
+    time.sleep(2)
+    return True
 
 
 def main():
@@ -82,13 +93,14 @@ def main():
             ext = ".png" if d["thumb"].lower().endswith(".png") else ".jpg"
             for old in (".jpg", ".png"):
                 if os.path.exists(f"photos/{pid}{old}"): os.remove(f"photos/{pid}{old}")
-            save(d, f"photos/{pid}{ext}")
+            if not save(d, f"photos/{pid}{ext}"):
+                continue
             credits[pid] = {"file": f"photos/{pid}{ext}", "cap": it.get("cap", ""), "title": d["title"],
                             "artist": d["artist"], "license": d["license"], "license_url": d["license_url"],
                             "page": d["page"], "w": d["w"], "h": d["h"]}
             print("final", pid, d["title"], d["license"])
         else:
-            p = info_params(360)
+            p = info_params(330)
             p.update({"generator": "search", "gsrnamespace": "6", "gsrlimit": "20",
                       "gsrsearch": it["query"] + " filetype:bitmap"})
             res = get(API + "?" + urllib.parse.urlencode(p)).get("query", {}).get("pages", {})
@@ -97,10 +109,11 @@ def main():
             cand_index[pid] = []
             for n, d in enumerate(picks):
                 path = f"photos/_candidates/{pid}-{n}.jpg"
-                save(d, path)
+                if not save(d, path):
+                    continue
                 cand_index[pid].append({"n": n, "title": d["title"], "license": d["license"], "artist": d["artist"]})
             print("candidates", pid, len(picks))
-        time.sleep(0.5)
+        time.sleep(2)
     if cand_index:
         json.dump(cand_index, open("photos/_candidates/index.json", "w"), indent=1)
     json.dump(credits, open("photos/credits.json", "w"), indent=1)
