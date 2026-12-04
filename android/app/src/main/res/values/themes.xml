@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A light parent makes the web page's prefers-color-scheme report light. -->
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#151312</item>
+        <item name="android:navigationBarColor">#151312</item>
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+</resources>

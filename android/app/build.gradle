@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The release workflow passes these from the git tag (v1.2.3) and the run number.
+def appVersionName = project.findProperty('appVersionName') ?: '1.0.0'
+def appVersionCode = (project.findProperty('appVersionCode') ?: '1').toString().toInteger()
+
+android {
+    namespace 'io.github.slickhozbit.aplus'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.github.slickhozbit.aplus'
+        minSdk 24
+        targetSdk 34
+        versionCode appVersionCode
+        versionName appVersionName
+    }
+
+    signingConfigs {
+        release {
+            // Uses the repo secrets if they are set, otherwise the key in android/signing.
+            storeFile file(System.getenv('KEYSTORE_PATH') ?: 'signing/release.jks')
+            storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'aplusbench'
+            keyAlias System.getenv('KEY_ALIAS') ?: 'aplus'
+            keyPassword System.getenv('KEY_PASSWORD') ?: 'aplusbench'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}

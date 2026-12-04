@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A dark parent makes the web page switch to its dark theme. -->
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#151312</item>
+        <item name="android:navigationBarColor">#151312</item>
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>
