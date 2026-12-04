@@ -1,8 +1,8 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "date": "2026-12-04",
   "notes": [
-    "In-app updates, install to home screen and offline use.",
-    "Shuffled, domain-weighted quizzes and spaced review."
+    "New In-depth mode with full explanations, examples, photos and diagrams.",
+    "New Cases tab with 12 troubleshooting case studies."
   ]
 }

@@ -10,6 +10,8 @@ A study app for CompTIA A+ Core 1 (220-1201) and Core 2 (220-1202).
 - **Practice quizzes.** 10 or 25 questions, weighted by each domain's share of the exam, with shuffled answers and an explanation for every question.
 - **Ports drill** for the 14 ports on the 220-1201 objectives.
 - **Must-know lists** with a "Test me" recall mode.
+- **In-depth mode.** Switch **Quick / In depth** at the top. In depth shows a full explanation, a real-world example, photos and diagrams on every card, plus why each wrong quiz answer is wrong. In Quick mode each item has a **Go deeper** link instead.
+- **Case studies.** 12 troubleshooting scenarios in the **Cases** tab, worked one step at a time.
 - **Progress by domain**, plus copy-and-paste backup to move progress between devices.
 
 ## Android app
@@ -57,7 +59,9 @@ Commit to `main`. GitHub Pages publishes the change within a minute or two, and 
 | `version.json` | Latest version number and notes, read by the update check |
 | `sw.js` | Service worker: offline use and fresh files on update |
 | `manifest.webmanifest`, `icons/` | Home-screen install |
+| `photos/` | Hardware photos from Wikimedia Commons; `credits.json` lists author and license for each |
+| `tools/fetch_photos.py` | Used by the **Fetch photos** workflow: add an entry to `photos/list.json` (a `query` to get candidates, or a `title` to download), then run `tools/embed_photos.py` |
 
 Progress is stored in your browser on each device. Use **Back up or move progress** to carry it between devices.
 
-Study aid written from the public exam objectives. Not affiliated with CompTIA.
+Study aid written from the public exam objectives. Not affiliated with CompTIA. Photos are from Wikimedia Commons under CC0, public domain, CC BY or CC BY-SA licenses, credited in the app under each photo.
