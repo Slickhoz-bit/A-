@@ -7,6 +7,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -24,7 +25,7 @@ import java.net.URL;
  *
  * Study content updates come from the site itself: the page checks version.json and offers
  * "Update now". The app shell checks GitHub Releases on launch and offers a newer APK.
- * If the very first launch is offline, a bundled copy of the page is shown instead.
+ * If the site can't be reached or returns an error, a bundled copy of the page is shown instead.
  */
 public class MainActivity extends Activity {
 
@@ -59,10 +60,14 @@ public class MainActivity extends Activity {
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
-                if (req.isForMainFrame() && !usingBundled) {
-                    usingBundled = true;
-                    view.loadUrl(BUNDLED);
-                }
+                // No connection, DNS failure and similar.
+                if (req.isForMainFrame()) useBundledCopy(view);
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest req, WebResourceResponse res) {
+                // The site answered with an error page, such as 404 while GitHub Pages is off.
+                if (req.isForMainFrame() && res.getStatusCode() >= 400) useBundledCopy(view);
             }
         });
 
@@ -70,6 +75,13 @@ public class MainActivity extends Activity {
         else web.loadUrl(SITE);
 
         checkForAppUpdate();
+    }
+
+    private void useBundledCopy(WebView view) {
+        if (usingBundled) return;
+        usingBundled = true;
+        view.stopLoading();
+        view.loadUrl(BUNDLED);
     }
 
     @Override
