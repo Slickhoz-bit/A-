@@ -2,7 +2,11 @@ package io.github.slickhozbit.aplus;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.webkit.JavascriptInterface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebResourceError;
@@ -71,6 +75,8 @@ public class MainActivity extends Activity {
             }
         });
 
+        web.addJavascriptInterface(new Bridge(), "AplusApp");
+
         if (state != null) web.restoreState(state);
         else web.loadUrl(SITE);
 
@@ -95,6 +101,49 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         if (web != null && web.canGoBack()) web.goBack();
         else super.onBackPressed();
+    }
+
+    /** Methods the study page can call as window.AplusApp. Only this app's own pages are loaded. */
+    private class Bridge {
+        @JavascriptInterface
+        public boolean setReminder(int hour, int minute) {
+            if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return false;
+            Reminders.save(MainActivity.this, hour, minute);
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7));
+            }
+            return true;
+        }
+
+        @JavascriptInterface
+        public void cancelReminder() {
+            Reminders.cancel(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public String getReminder() {
+            return Reminders.describe(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void markStudied(String day) {
+            if (day != null && day.matches("\\d{4}-\\d{2}-\\d{2}")) Reminders.prefs(MainActivity.this).edit().putString("studied", day).apply();
+        }
+
+        @JavascriptInterface
+        public void shareText(String text) {
+            if (text == null) return;
+            runOnUiThread(() -> {
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("text/plain");
+                send.putExtra(Intent.EXTRA_SUBJECT, "A+ Study Bench backup " + Reminders.today());
+                send.putExtra(Intent.EXTRA_TEXT, text);
+                try {
+                    startActivity(Intent.createChooser(send, "Save or send your backup"));
+                } catch (Exception ignored) {
+                }
+            });
+        }
     }
 
     private void openExternal(Uri u) {

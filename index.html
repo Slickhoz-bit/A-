@@ -80,6 +80,15 @@ h1{font-size:clamp(32px,5vw,48px);font-weight:800}
 <style>
 .view{display:none}.view.on{display:block}
 .drow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.srch{font:inherit;font-size:16px;color:var(--ink);background:var(--pan);border:1px solid var(--ink);border-radius:10px;min-height:44px;padding:8px 12px;flex:1 1 0;min-width:0}
+.drow{flex-wrap:nowrap}
+.drow .dsel{flex:1 1 0;min-width:0}
+#sres{display:grid;gap:8px;margin-bottom:16px}
+.sr{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:6px 14px;text-align:left}
+.sr>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700}
+.sr .m{font-weight:400}
+.srb{min-height:44px;display:flex;gap:8px;align-items:center;font-weight:700}
+.sr .a{max-width:none}
 .dsel{font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:var(--pan);border:1px solid var(--ink);border-radius:10px;min-height:44px;padding:8px 12px;max-width:100%}
 .dsel:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 #face:focus,#qBody:focus{outline:none}
@@ -99,7 +108,7 @@ textarea:focus-visible{outline:3px solid var(--red);outline-offset:1px}
 .why{border-top:1px solid var(--line);padding-top:10px}
 .why summary{font-weight:700;cursor:pointer;min-height:32px;color:var(--red)}
 .why p{margin:4px 0 8px;font-size:14px;color:var(--mut)}
-.stat{font-size:15px;color:var(--mut)}
+.stat{font-size:15px;color:var(--mut);margin:-2px 0 10px}
 .deep{border-top:1px solid var(--line);padding-top:6px;text-align:left}
 .deep>summary{font-weight:700;color:var(--red);min-height:44px;display:flex;align-items:center;cursor:pointer}
 .deep h4{margin:12px 0 6px;font-size:16px}
@@ -145,7 +154,10 @@ textarea:focus-visible{outline:3px solid var(--red);outline-offset:1px}
 <div class="wrap">
 
 <section class="view on" id="v-cards" role="tabpanel" aria-labelledby="tab-cards">
-<div class="drow"><select id="dsel" class="dsel" aria-label="Domain"></select><div class="stat" id="cStat"></div></div>
+<div class="drow"><select id="dsel" class="dsel" aria-label="Deck"></select><input type="search" id="srch" class="srch" placeholder="Search cards and topics" aria-label="Search cards and topics" autocomplete="off"></div>
+<div id="sres" hidden></div>
+<div id="deckArea">
+<div class="stat" id="cStat"></div>
 <div class="card">
 <div class="chead"><span class="tag" id="cDom"></span><span id="cPos"></span></div>
 <div class="face" id="face" tabindex="-1"></div>
@@ -155,6 +167,7 @@ textarea:focus-visible{outline:3px solid var(--red);outline-offset:1px}
 </div>
 </div>
 <p class="keys">Keyboard: space checks the answer, 1 or left arrow = again, 2 or right arrow = got it.</p>
+</div>
 </section>
 
 <style>
@@ -175,12 +188,17 @@ textarea:focus-visible{outline:3px solid var(--red);outline-offset:1px}
 .bar .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 <section class="view" id="v-quiz" role="tabpanel" aria-labelledby="tab-quiz">
+<div class="modes" id="qmodes" role="group" aria-label="Practice mode"><button data-qm="quiz" aria-pressed="true">Quiz</button><button data-qm="weak" aria-pressed="false">Weak spots</button><button data-qm="photo" aria-pressed="false">Photo ID</button><button data-qm="labs" aria-pressed="false">Labs</button><button data-qm="exam" aria-pressed="false">Practice exam</button></div>
+<div id="qpanel">
 <div class="qnote" id="qNote" hidden>You switched exams. This quiz keeps its current questions. <button class="link">Start a new quiz now</button></div>
 <div class="card" style="min-height:420px">
 <div class="chead"><span class="tag" id="qDom"></span><span id="qPos"></span></div>
 <div class="qwrap" id="qBody" tabindex="-1"></div>
 <div class="cfoot"><span id="qScore" style="font-size:14px;color:var(--mut)"></span><div class="row" id="qBtns"></div></div>
 </div>
+</div>
+<div id="labpanel" hidden></div>
+<div id="exampanel" hidden></div>
 </section>
 
 <style>
@@ -212,6 +230,44 @@ textarea:focus-visible{outline:3px solid var(--red);outline-offset:1px}
 .step .sa{margin:6px 0 0;max-width:65ch}
 .tip{background:var(--soft);border-radius:10px;padding:12px 14px;margin-top:14px}
 .tip b{display:block;color:var(--red);font-size:14px}
+.modes{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
+.modes button{flex:none;border:1px solid var(--line);background:var(--pan);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;white-space:nowrap}
+.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lprompt{white-space:pre-line;font-size:16px;max-width:65ch}
+.lord{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px;counter-reset:lo}
+.lord li{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:6px 8px 6px 12px;counter-increment:lo}
+.lord li>span:first-child::before{content:counter(lo) ". ";font-weight:700}
+.lord .mv{display:flex;gap:4px;flex:none}
+.btn.sm{min-width:44px;padding:6px 10px}
+.lmat{display:grid;gap:10px;margin:10px 0}
+.lrow{display:grid;gap:4px;font-weight:600}
+.lrow small{font-weight:400;color:var(--ok)}
+.lord li.ok,.lrow.ok .dsel{border-color:var(--ok)}
+.lord li.no,.lrow.no .dsel{border-color:var(--red);border-width:2px}
+.lcor{font-size:15px}
+.lscore{font-size:20px;font-weight:800;margin:0 0 8px}
+.xbar{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:15px}
+.xt{font-variant-numeric:tabular-nums;white-space:nowrap}
+.xq{font-size:clamp(19px,2.6vw,23px);line-height:1.3;margin:4px 0 12px}
+.xcase .qopts{max-width:none}
+.qo.sel{border-color:var(--ink);border-width:2px;background:color-mix(in srgb,var(--ink) 8%,var(--pan))}
+.xnav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.xnav .pri{margin-left:auto}
+.xsub{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.xg{min-height:44px;border:1px solid var(--line);background:var(--pan);border-radius:8px;font-weight:700}
+.xg.a{background:color-mix(in srgb,var(--ink) 12%,var(--pan))}
+.xg.f{border:2px solid var(--red)}
+.xg.c{outline:3px solid var(--ink);outline-offset:1px}
+.xres .res.pass{color:var(--ok)}
+.xres .res.fail{color:var(--red)}
+.xrev details{border-top:1px solid var(--line);padding:6px 0}
+.xrev summary{cursor:pointer;min-height:40px;padding:6px 0}
+.okc{color:var(--ok);font-weight:800}
+.noc{color:var(--red);font-weight:800}
+.xh{margin:0;padding-left:1.2em}
+.m{color:var(--mut);font-size:14px}
+.pid img{max-height:300px}
 .cbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px;color:var(--mut)}
 </style>
 <section class="view" id="v-cases" role="tabpanel" aria-labelledby="tab-cases">
@@ -248,6 +304,12 @@ textarea:focus-visible{outline:3px solid var(--red);outline-offset:1px}
 .prog{margin-top:28px}
 .prog h2{font-size:24px}
 .prog .sub{margin-bottom:14px}
+.ready{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-bottom:16px}
+.rd{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:6px}
+.rd .rv{font-size:clamp(36px,6vw,48px);font-weight:800;line-height:1}
+.rd .t{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}
+.rd .t span{display:block;height:100%;background:var(--red)}
+.rdn{grid-column:1/-1;margin:0}
 .pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px 28px}
 .pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .pr .w{color:var(--mut);font-size:13px;white-space:nowrap}
@@ -269,8 +331,10 @@ textarea:focus-visible{outline:3px solid var(--red);outline-offset:1px}
 <h2>Your progress by domain</h2>
 <p class="sub">Card mastery (how far each card has climbed the five review boxes, 30-day reviews = mastered), with the share of the exam each domain carries.</p>
 <p class="warn" id="saveWarn" hidden>This browser isn't saving your progress. Use "Back up or move progress" below before you leave.</p>
+<div class="ready" id="ready"></div>
 <div class="pg" id="prog"></div>
-<details class="bkp"><summary>Back up or move progress</summary><p>Progress lives only in this browser. Copy the backup text and paste it on another device or browser to carry it over.</p><textarea id="bkTxt" rows="3" aria-label="Backup text" placeholder="Paste a backup here to restore it"></textarea><div class="row"><button class="btn" id="bkCopy">Copy backup</button><button class="btn" id="bkLoad">Restore pasted backup</button></div><p id="bkMsg" role="status"></p></details>
+<details class="bkp"><summary>Back up or move progress</summary><p>Progress lives only in this browser. Copy the backup text and paste it on another device or browser to carry it over.</p><textarea id="bkTxt" rows="3" aria-label="Backup text" placeholder="Paste a backup here to restore it"></textarea><div class="row"><button class="btn" id="bkCopy">Copy backup</button><button class="btn" id="bkLoad">Restore pasted backup</button><button class="btn" id="bkShare" hidden>Share backup</button></div><p id="bkMsg" role="status"></p></details>
+<details class="bkp" id="remBox" hidden><summary>Daily study reminder</summary><p>Get a notification at the same time each day. It's skipped on days you've already studied.</p><div class="row"><input type="time" id="remTime" class="dsel" aria-label="Reminder time" value="19:00"><button class="btn pri" id="remSave">Set reminder</button><button class="btn" id="remOff">Turn off</button></div><p id="remMsg" role="status"></p></details>
 <details class="bkp"><summary>What's new · <span id="ver"></span></summary><div id="news"></div><div class="row"><button class="btn" id="chk">Check for updates</button><button class="btn" id="install" hidden>Install app</button></div><p id="chkMsg" role="status"></p></details>
 <div class="foot"><span>Study aid written from the public 220-1201 and 220-1202 objectives. Not affiliated with CompTIA.</span><button class="link" id="reset">Reset all progress</button></div>
 </section>
@@ -483,6 +547,322 @@ const Q=[
 ["c2d3","Pop-ups claim a PC is infected and urge the user to call a number. What is this?",["A real antivirus alert","A scareware scam","A Windows Update notice","A driver failure"],1,"Fake alerts that push you to call or pay are scareware. Close the browser and scan for malware."]
 ];
 
+// More questions for the practice exams.
+const Q1=[
+["c1d1", "A laptop's keyboard has several dead keys after a coffee spill. What is the usual fix?", ["Replace the keyboard", "Update the keyboard driver", "Reseat the RAM", "Replace the battery"], 0, "Liquid damage to a laptop keyboard is fixed by replacing the keyboard (often the top-case assembly)."],
+["c1d1", "Which laptop part is replaced to add more storage without changing the OS?", ["A larger digitizer panel", "An M.2 or 2.5-inch drive", "A faster wireless card", "More RAM in the second slot"], 1, "Storage upgrades swap or add an M.2 SSD or 2.5-inch drive; you then clone or migrate data."],
+["c1d1", "A user's phone won't sync company email after a password change. What should be updated first?", ["The phone's OS version", "The account password on the phone", "The Wi-Fi network password", "The SIM card PIN"], 1, "The mail account on the phone still has the old password; update it in the account settings."],
+["c1d1", "Which connection lets a laptop use one cable for charging, display and USB devices at a desk?", ["A port replicator over VGA", "A USB-C or Thunderbolt dock", "An NFC adapter", "A Bluetooth hub"], 1, "USB-C and Thunderbolt docks carry power delivery, video and data over one cable."],
+["c1d1", "A phone shows 'No SIM' after being dropped. What should be checked first?", ["Reseat the SIM card", "Factory reset the phone", "Replace the battery", "Turn on airplane mode"], 0, "A drop can unseat the SIM tray. Reseat it before trying anything more drastic."],
+["c1d1", "Which feature finds a lost company phone on a map and can lock it?", ["Find-my service or MDM locate", "Bluetooth tethering to a laptop", "NFC pairing with a badge reader", "Screen mirroring to a TV"], 0, "Find My (Apple), Find Hub (Google) or MDM can locate, lock and wipe devices."],
+["c1d1", "A laptop runs hot and loud. Which component is most likely clogged?", ["The fan and heat sink vents", "The touchpad and its ribbon cable", "The webcam and microphone", "The speaker grilles"], 0, "Dust in the laptop fan and heat sink blocks airflow, raising heat and fan noise."],
+["c1d1", "Which wireless standard do most cell phones use for their fastest current mobile data?", ["3G", "4G LTE", "5G", "Wi-Fi 4"], 2, "5G is the current cellular generation; LTE (4G) remains a fallback."],
+["c1d1", "A tablet charges only when the cable is held at an angle. What is the likely cause?", ["A worn or dirty charging port", "A bad screen protector", "A full storage chip", "An expired SIM"], 0, "Lint or wear in the charging port breaks the connection. Clean it carefully or replace the port."],
+["c1d1", "A docking station's external monitors stop working after a laptop update. What should be updated?", ["The dock's firmware and display drivers", "The UEFI administrator password", "The Wi-Fi and Bluetooth drivers", "The battery charge thresholds"], 0, "Dock firmware and graphics or DisplayLink drivers control external displays through the dock."],
+["c1d2", "Which port does SSH use?", ["21", "22", "23", "25"], 1, "SSH and SFTP use TCP 22. 21 is FTP, 23 Telnet, 25 SMTP."],
+["c1d2", "Which port does DNS use?", ["53", "67", "80", "110"], 0, "DNS uses port 53 (UDP for most queries, TCP for zone transfers)."],
+["c1d2", "Which ports does DHCP use?", ["20 and 21", "67 and 68", "137 and 139", "161 and 162"], 1, "DHCP servers listen on UDP 67 and clients on UDP 68."],
+["c1d2", "Which port does IMAP use?", ["110", "143", "389", "443"], 1, "IMAP uses TCP 143. POP3 is 110, LDAP 389, HTTPS 443."],
+["c1d2", "Which port does LDAP use?", ["389", "443", "445", "3389"], 0, "LDAP (directory lookups) uses port 389."],
+["c1d2", "Which protocol is unencrypted and should be replaced by SSH?", ["Telnet", "HTTPS", "SFTP", "LDAPS"], 0, "Telnet (port 23) sends everything in clear text, including passwords."],
+["c1d2", "Which device connects different networks and chooses paths between them?", ["Hub", "Switch", "Router", "Patch panel"], 2, "Routers forward packets between networks; switches forward frames within one."],
+["c1d2", "What does a switch use to forward frames to the right port?", ["IP addresses", "MAC addresses", "Port numbers", "Host names"], 1, "Switches learn which MAC address is on which port and forward frames accordingly."],
+["c1d2", "Which IPv4 address is private?", ["8.8.8.8", "172.20.4.10", "1.1.1.1", "203.0.113.5"], 1, "172.16.0.0 to 172.31.255.255 is a private range, so 172.20.4.10 is private."],
+["c1d2", "A subnet mask of 255.255.255.0 is written in CIDR as what?", ["/8", "/16", "/24", "/30"], 2, "Three full octets of 1s is 24 bits: /24."],
+["c1d2", "Which IPv6 address type starts with fe80::?", ["Global unicast", "Link-local", "Multicast", "Loopback"], 1, "fe80::/10 addresses are link-local and work only on the local segment."],
+["c1d2", "Which technology splits one physical switch into separate logical networks?", ["VLAN", "VPN", "NAT", "DNS"], 0, "VLANs segment a switch into separate broadcast domains."],
+["c1d2", "Which service translates private addresses to one public address at the router?", ["DHCP", "NAT", "DNS", "LDAP"], 1, "Network address translation lets many private hosts share a public address."],
+["c1d2", "Which wireless standard first added the 6 GHz band?", ["Wi-Fi 5 (802.11ac)", "Wi-Fi 6E (802.11ax)", "802.11n", "802.11g"], 1, "Wi-Fi 6E extends 802.11ax into the 6 GHz band."],
+["c1d2", "Which 802.11 standard works only in 5 GHz?", ["802.11b", "802.11g", "802.11ac", "802.11n"], 2, "802.11ac (Wi-Fi 5) is 5 GHz only; n works in both 2.4 and 5 GHz."],
+["c1d2", "Which cable type is used for cable-TV internet modems?", ["Cat 6", "Coaxial (RG-6)", "Single-mode fiber", "USB-C"], 1, "Cable modems connect with RG-6 coax using an F connector."],
+["c1d2", "Which internet connection uses existing telephone lines?", ["DSL", "Cable", "Fiber", "Satellite"], 0, "DSL runs over copper phone lines."],
+["c1d2", "Which PoE standard delivers up to 30 W per port?", ["802.3af (PoE)", "802.3at (PoE+)", "802.3bt (PoE++)", "802.11ax (Wi-Fi 6)"], 1, "802.3at (PoE+) provides up to 30 W; af is 15.4 W; bt is up to 60-90 W."],
+["c1d2", "Which tool checks Wi-Fi signal strength and channel crowding?", ["Wi-Fi analyzer", "Toner probe", "Loopback plug", "Crimper"], 0, "A Wi-Fi analyzer shows networks, channels and signal levels."],
+["c1d2", "Which network type connects buildings across a city?", ["PAN", "LAN", "MAN", "SAN"], 2, "A metropolitan area network spans a city or campus."],
+["c1d2", "Which server stores and serves shared files to Windows users?", ["Print server", "File server", "Syslog server", "Proxy server"], 1, "A file server shares folders over SMB."],
+["c1d2", "Which service collects log messages from network devices?", ["Syslog", "SMTP relay", "DHCP server", "NTP server"], 0, "Syslog servers collect logs from routers, switches and other devices."],
+["c1d3", "Which connector supplies power to SATA drives?", ["4-pin Molex", "15-pin SATA power", "8-pin EPS 12V", "6-pin PCIe"], 1, "SATA drives use a 15-pin SATA power connector."],
+["c1d3", "Which connector powers a modern motherboard's main board?", ["20-pin AT", "24-pin ATX", "8-pin PCIe", "4-pin Molex"], 1, "Modern ATX boards use the 24-pin main power connector."],
+["c1d3", "Which expansion slot do modern graphics cards use?", ["PCI (32-bit)", "AGP 8x", "PCIe x16", "PCIe x1"], 2, "Graphics cards use PCIe x16 slots."],
+["c1d3", "What does a CMOS battery keep running when the PC is unplugged?", ["The case fans at low speed", "The real-time clock and firmware settings", "The hard drive's cache", "The power supply's standby rail"], 1, "The CMOS battery powers the clock and keeps UEFI/BIOS settings."],
+["c1d3", "Which RAID level mirrors data across two drives?", ["RAID 0", "RAID 1", "RAID 5", "RAID 6"], 1, "RAID 1 is mirroring."],
+["c1d3", "Which RAID level gives speed but no fault tolerance?", ["RAID 0", "RAID 1", "RAID 5", "RAID 10"], 0, "RAID 0 stripes data; any drive failure loses the array."],
+["c1d3", "Which printer type is best for multipart carbon forms?", ["Laser", "Inkjet", "Impact", "Thermal"], 2, "Impact (dot matrix) printers press through carbon copies."],
+["c1d3", "An inkjet prints with missing lines. What should be done first?", ["Run the nozzle cleaning cycle", "Replace the fuser assembly", "Replace the imaging drum", "Reinstall the network driver"], 0, "Clogged nozzles cause missing lines; the cleaning cycle clears them."],
+["c1d3", "Which printer setting prints on both sides of the paper?", ["Collate", "Duplex", "Orientation", "Quality"], 1, "Duplex printing uses both sides of each sheet."],
+["c1d3", "Which printer setting keeps multi-page copies in page order?", ["Collate", "Duplex", "Tray select", "Orientation"], 0, "Collate prints complete sets in order (1,2,3 then 1,2,3)."],
+["c1d3", "Which display connector carries only video, with no audio?", ["HDMI", "DisplayPort", "DVI", "USB-C"], 2, "DVI carries video only; HDMI and DisplayPort also carry audio."],
+["c1d3", "Which drive is fastest for booting an OS?", ["5400 rpm HDD", "7200 rpm HDD", "SATA SSD", "NVMe SSD"], 3, "NVMe SSDs use PCIe lanes and are the fastest of these."],
+["c1d3", "Which memory feature doubles bandwidth by using two matched modules?", ["ECC", "Dual-channel", "Registered", "Parity"], 1, "Dual-channel memory accesses two modules at once."],
+["c1d3", "Which CPU feature must be enabled in UEFI to run virtual machines?", ["Hyper-threading (SMT)", "Virtualization (VT-x/AMD-V)", "Turbo Boost / Precision Boost", "Secure Boot (UEFI)"], 1, "Hypervisors need hardware virtualization support enabled in firmware."],
+["c1d3", "Which component converts AC wall power to DC for a PC?", ["UPS", "Surge protector", "Power supply unit", "Voltage regulator on the GPU"], 2, "The PSU converts AC to the DC voltages the PC uses."],
+["c1d3", "Which device keeps a PC running briefly during a power outage?", ["Surge suppressor", "UPS", "Power strip", "PSU tester"], 1, "An uninterruptible power supply provides battery power during outages."],
+["c1d3", "Which form factor is the standard full-size desktop motherboard?", ["ATX", "Mini-ITX", "microATX", "Nano-ITX"], 0, "ATX is the standard full-size board; microATX and Mini-ITX are smaller."],
+["c1d3", "Which connector type do most current HDDs and SSDs use for data in desktops?", ["IDE", "SATA", "SCSI", "eSATA"], 1, "SATA is the standard internal drive interface for 2.5- and 3.5-inch drives."],
+["c1d3", "Which type of RAM do laptops usually use?", ["DIMM", "SODIMM", "Unbuffered DIMM", "Registered DIMM"], 1, "Laptops use the smaller SODIMM form factor."],
+["c1d3", "Which input device digitizes paper documents?", ["Scanner", "Projector", "KVM switch", "Webcam"], 0, "A scanner (or flatbed) converts paper to digital images."],
+["c1d3", "Which device lets one keyboard, mouse and monitor control several computers?", ["KVM switch", "Docking station", "USB hub", "Port replicator"], 0, "A KVM switch shares one set of keyboard, video and mouse across computers."],
+["c1d3", "Which laser printer part should be replaced as part of a maintenance kit?", ["Fuser and rollers", "Ethernet card", "Control panel", "Paper tray"], 0, "Maintenance kits usually include the fuser, transfer and pickup rollers."],
+["c1d3", "Which printer connection lets many users print without a PC sharing it?", ["A shared USB cable", "Network (Ethernet/Wi-Fi)", "Parallel (LPT) port", "Serial (COM) port"], 1, "A networked printer has its own IP address and serves many users."],
+["c1d3", "Which cooling method uses a pump, radiator and tubing?", ["Passive heat sink", "Liquid cooling", "Case fan", "Thermal pad"], 1, "Liquid cooling moves heat with coolant through a radiator."],
+["c1d3", "Which drive type uses spinning platters?", ["HDD", "NVMe SSD", "eMMC", "SATA SSD"], 0, "Hard disk drives store data on spinning magnetic platters."],
+["c1d4", "Which cloud model gives developers a managed platform to run code without managing servers?", ["IaaS", "PaaS", "SaaS", "On-premises"], 1, "Platform as a service manages the OS and runtime for you."],
+["c1d4", "Microsoft 365 email is an example of which model?", ["IaaS", "PaaS", "SaaS", "Private cloud"], 2, "Ready-to-use software delivered over the internet is SaaS."],
+["c1d4", "A company keeps sensitive systems on site and bursts to a public cloud for peaks. Which model is this?", ["Hybrid cloud", "Community cloud", "Private cloud", "Public cloud"], 0, "Hybrid combines private (on-premises) and public cloud."],
+["c1d4", "Which virtualization requirement is needed in firmware before installing a hypervisor?", ["Secure Boot turned off", "Hardware virtualization on", "TPM turned off", "Legacy (CSM) boot on"], 1, "VT-x or AMD-V must be enabled in UEFI."],
+["c1d4", "Which describes resources shared by many cloud customers on the same hardware?", ["Multitenancy", "Elasticity", "High availability", "Metered utilization"], 0, "Multitenancy means customers share the provider's infrastructure."],
+["c1d4", "What is a VM snapshot mainly used for?", ["Rolling back to a saved state", "Encrypting the VM's disk", "Adding more virtual RAM", "Joining the VM to a domain"], 0, "Snapshots capture a VM's state so you can roll back after testing."],
+["c1d4", "Which cloud service syncs a user's files across devices?", ["File sync (e.g., OneDrive)", "VDI (virtual desktops)", "IaaS compute instances", "Managed DNS hosting"], 0, "File sync services keep the same files on every device."],
+["c1d5", "A PC shows 'No bootable device' after a new drive was added. What should be checked first?", ["Boot order in UEFI", "The monitor's input cable", "The RAM speed in UEFI", "The Windows page file"], 0, "The new drive may now be first in the boot order."],
+["c1d5", "A computer shows the wrong time every time it boots. What should be replaced?", ["CMOS battery", "Power supply", "RAM", "Hard drive"], 0, "A dead CMOS battery lets the clock reset when unplugged."],
+["c1d5", "Which tool measures whether a PSU's 12 V output is in range?", ["Multimeter", "Toner probe", "Loopback plug", "Wi-Fi analyzer"], 0, "A multimeter (or PSU tester) checks the voltages."],
+["c1d5", "A monitor shows 'No signal' but the PC is on. What should be checked first?", ["The video cable and input source", "The RAM modules and slots", "The network adapter", "The keyboard and mouse"], 0, "Check the cable and that the monitor is set to the right input."],
+["c1d5", "A display flickers only when the laptop lid moves. What is the likely cause?", ["A damaged display cable in the hinge", "An outdated graphics driver", "A battery that needs calibrating", "A nearly full hard drive"], 0, "Flicker tied to lid movement points to the display cable through the hinge."],
+["c1d5", "Dead pixels stay black on an LCD. What is the fix?", ["Replace the screen", "Update the driver", "Lower the resolution", "Clean the screen"], 0, "Dead pixels are hardware faults; replace the panel if they're unacceptable."],
+["c1d5", "A projector image is dim. What part is commonly worn out?", ["The lamp", "The remote", "The lens cap", "The fan filter"], 0, "Projector lamps lose brightness with age and need replacing."],
+["c1d5", "Only one PC can't reach the network; its link light is off. What should be checked first?", ["The patch cable and switch port", "The DHCP server's scope", "The DNS server settings", "The router's firmware version"], 0, "No link light points to the physical connection."],
+["c1d5", "A user's network speed is stuck at 100 Mbps on a gigabit network. What is a common cause?", ["A damaged cable or wrong pair wiring", "A slow upstream DNS server", "A nearly full system disk", "An expired antivirus license"], 0, "Gigabit needs all four pairs; a bad pair drops the link to 100 Mbps."],
+["c1d5", "Users get an IP address but can't reach other networks. What is likely wrong?", ["Default gateway", "DNS server", "Subnet mask of another PC", "Switch VLAN on a printer"], 0, "Without a correct gateway, traffic can't leave the local network."],
+["c1d5", "A user can reach a site by name but it's slow, while others are fast. Which command shows where delay occurs on the path?", ["tracert", "ipconfig", "nslookup", "netstat"], 0, "tracert shows each hop and its response time."],
+["c1d5", "Two PCs report 'IP address conflict'. What is the cause?", ["Two devices share one IP", "The DNS server is offline", "The cable run is too long", "The switch is unmanaged"], 0, "A conflict means a static IP overlaps a DHCP lease or another static IP."],
+["c1d5", "Wi-Fi is weak in one far office. What is the best fix?", ["Add or move an access point", "Shorten the SSID", "Change to WEP", "Reboot the DNS server"], 0, "Coverage problems need an access point closer to users."],
+["c1d5", "A laser printer prints completely blank pages. What should be checked first?", ["Toner cartridge seal or empty toner", "The fuser temperature setting", "The network cable to the printer", "The duplex unit setting"], 0, "A new cartridge's seal left in place or no toner gives blank pages."],
+["c1d5", "Printouts show garbled characters. What is the likely cause?", ["The wrong printer driver", "An empty toner cartridge", "A worn fuser assembly", "The paper tray is low"], 0, "Garbled output usually means the wrong or corrupt driver."],
+["c1d5", "Paper keeps jamming in the same spot. What should be checked?", ["Rollers and paper type there", "The printer's IP address", "The toner level and type", "The Windows print spooler"], 0, "Worn rollers or the wrong paper cause repeated jams at one point."],
+["c1d5", "Print jobs stay stuck in the Windows queue. What should be restarted?", ["The Print Spooler service", "The DHCP Client service", "The router and switch", "The Windows Search service"], 0, "Restarting the Print Spooler clears stuck jobs."],
+["c1d5", "A PC makes a burning smell and powers off. What should the tech do first?", ["Unplug it and check the PSU", "Run a full virus scan", "Update the chipset drivers", "Reinstall Windows from USB"], 0, "Burning smell means a failed component, often the PSU. Remove power first."],
+["c1d5", "A PC freezes randomly and memory tests show errors. What should be replaced?", ["The faulty RAM module", "The power supply unit", "The CPU and its cooler", "The SATA data cable"], 0, "Memory errors mean a bad module; test sticks one at a time."],
+["c1d5", "A system shows 'SMART failure predicted' at boot. What should be done?", ["Back up, then replace the drive", "Ignore it until it fails", "Defragment the drive tonight", "Increase the page file size"], 0, "SMART is predicting drive failure; back up and replace."],
+["c1d5", "A RAID 5 array shows 'degraded'. What does it mean?", ["One drive failed; data still readable", "All data on the array is lost", "The array is now faster", "A new controller was added"], 0, "RAID 5 runs degraded after one failure; replace the drive and rebuild."],
+["c1d5", "A laptop won't charge with its adapter but works on battery. What should be tested first?", ["The AC adapter and cable", "The keyboard ribbon cable", "The webcam module", "The Wi-Fi card antenna"], 0, "Test the adapter's output and cable before replacing the charging port or board."],
+["c1d5", "Fans spin at full speed constantly on a new PC build. What should be checked?", ["CPU cooler seating and paste", "The DNS server settings", "The printer driver", "The monitor brightness"], 0, "Poor cooler contact makes the CPU run hot and fans max out."],
+["c1d5", "A user hears a loud fan and the PC is very slow. Task Manager shows 100% CPU from one process. What is the next step?", ["Investigate and end or fix that process", "Replace the CPU", "Replace the fan", "Reinstall Windows immediately"], 0, "Find what the process is; it may be stuck, updating or malware."],
+["c1d5", "Intermittent shutdowns stop when the PC sits in a cooler room. What does that suggest?", ["Overheating", "A bad DNS entry", "A failing printer", "A loose keyboard"], 0, "Symptoms tied to room temperature point to heat."],
+["c1d5", "A PC won't power on at all, no lights or fans. What should be checked first?", ["Outlet, cable and PSU switch", "RAM timings in UEFI", "The boot order", "The display cable"], 0, "Start with the simplest power path: outlet, cable and PSU switch."],
+["c1d5", "A user on a VPN can't reach file shares by name but can by IP. What should be checked?", ["The DNS settings the VPN assigns", "The printer driver on the PC", "The Wi-Fi channel at home", "Free space on the C: drive"], 0, "Name failures over VPN point to the VPN's DNS configuration."],
+["c1d5", "An external monitor shows a distorted image at the wrong size. What should be adjusted?", ["Set the native resolution", "The power plan's sleep timer", "The Wi-Fi adapter's driver", "The keyboard layout setting"], 0, "Set the display to its native resolution and refresh rate."]
+];
+const Q2=[
+["c2d1", "Which Windows tool shows running processes, startup apps and performance?", ["Task Manager", "Event Viewer", "Disk Management", "Registry Editor"], 0, "Task Manager lists processes, startup items and live performance."],
+["c2d1", "Which tool edits the Windows registry?", ["regedit", "msconfig", "gpedit", "services.msc"], 0, "regedit is the Registry Editor. Back up keys before changing them."],
+["c2d1", "Which tool manages partitions and drive letters in a GUI?", ["Disk Management (diskmgmt.msc)", "Device Manager (devmgmt.msc)", "Task Scheduler (taskschd.msc)", "Performance Monitor (perfmon)"], 0, "Disk Management creates, formats and resizes partitions and assigns letters."],
+["c2d1", "Which command shows the full IP configuration, including DNS servers?", ["ipconfig /all", "ping -t", "netstat -a", "tracert"], 0, "ipconfig /all shows addresses, gateway, DNS, DHCP and MAC."],
+["c2d1", "Which command shows active network connections and listening ports?", ["netstat", "nslookup", "hostname", "pathping"], 0, "netstat lists connections and listening ports."],
+["c2d1", "Which command maps a network drive from the command line?", ["net use", "net user", "chkdsk", "format"], 0, "net use Z: \\\\server\\share maps a drive."],
+["c2d1", "Which command shuts down or restarts Windows from the command line?", ["shutdown", "exit", "logoff /r", "taskkill"], 0, "shutdown /r restarts, /s shuts down, /t sets a delay."],
+["c2d1", "Which tool lets you choose which services and startup items load for troubleshooting?", ["System Configuration (msconfig)", "Disk Cleanup (cleanmgr)", "Resource Monitor (resmon)", "Device Manager (devmgmt)"], 0, "msconfig can do a clean boot and choose Safe boot options."],
+["c2d1", "Which Control Panel or Settings area changes a PC's power plan and sleep timing?", ["Power Options", "Device Manager", "Network and Sharing Center", "Programs and Features"], 0, "Power Options sets power plans, sleep and lid actions."],
+["c2d1", "Which Settings area changes which app opens a file type?", ["Apps > Default apps", "System > Display", "Network & internet", "Privacy & security"], 0, "Default apps sets which program handles each file type or protocol."],
+["c2d1", "Where do you turn on BitLocker in Windows Pro?", ["Control Panel > BitLocker", "Device Manager > Disk drives", "Disk Cleanup > System files", "Task Scheduler > Library"], 0, "BitLocker Drive Encryption in Control Panel (or Settings > Privacy & security > Device encryption on some PCs)."],
+["c2d1", "Which tool shows which hardware has missing drivers?", ["Device Manager", "Event Viewer", "Task Manager", "System Information"], 0, "Device Manager flags devices with driver problems."],
+["c2d1", "Which install type keeps a user's files and apps while moving to a newer Windows version?", ["In-place upgrade", "Clean install", "Image deployment", "Recovery partition reset"], 0, "An in-place upgrade keeps files, settings and apps."],
+["c2d1", "Which install method deploys the same Windows image to many PCs over the network?", ["Network (PXE) boot with an image", "Upgrade from USB on each PC", "Repair install", "Clean install from DVD"], 0, "PXE booting lets PCs pull an image from a deployment server."],
+["c2d1", "A Windows 10 PC can't upgrade to Windows 11. Which requirement is most often missing?", ["TPM 2.0 and UEFI Secure Boot", "A 4K display and HDR", "An NVMe SSD of 512 GB", "Wi-Fi 6 and Bluetooth 5"], 0, "Windows 11 requires TPM 2.0, UEFI with Secure Boot capability and a supported CPU."],
+["c2d1", "Which macOS tool repairs a disk?", ["Disk Utility (First Aid)", "Activity Monitor (Energy)", "Keychain Access (Repair)", "Mission Control (Spaces)"], 0, "Disk Utility's First Aid checks and repairs disks."],
+["c2d1", "Which macOS app shows running processes, like Task Manager?", ["Activity Monitor", "Finder (Get Info)", "Spotlight search", "Console log viewer"], 0, "Activity Monitor shows CPU, memory, energy, disk and network use."],
+["c2d1", "Which macOS feature searches files and apps from one box?", ["Spotlight", "Gatekeeper", "Dock", "Boot Camp"], 0, "Spotlight (Command-Space) searches files, apps and settings."],
+["c2d1", "How are most macOS apps installed from a downloaded .dmg?", ["Drag the app to the Applications folder", "Run setup.exe from the disk image", "Use apt install in Terminal", "Use msiexec from Terminal"], 0, "Mount the .dmg and drag the app into Applications; .pkg files use an installer."],
+["c2d1", "Which Linux command shows the current directory?", ["pwd", "ls", "cd", "man"], 0, "pwd prints the working directory."],
+["c2d1", "Which Linux command shows disk space free on file systems?", ["df", "du", "ps", "top"], 0, "df shows free space per file system; du shows use per folder."],
+["c2d1", "Which Linux command searches for files by name?", ["find", "grep", "cat", "chmod"], 0, "find searches the file system; grep searches inside text."],
+["c2d1", "Which Linux command shows the manual for another command?", ["man", "help.exe", "info.msc", "sudo"], 0, "man <command> opens its manual page."],
+["c2d1", "Which file system can Windows, macOS and Linux all read and write on a large flash drive?", ["exFAT", "NTFS", "APFS", "ext4"], 0, "exFAT is widely supported for removable drives and handles files over 4 GB."],
+["c2d1", "Which command checks a Linux file system for errors (run unmounted)?", ["fsck", "chkdsk", "sfc", "diskpart"], 0, "fsck checks and repairs Linux file systems."],
+["c2d2", "Which attack floods a server with traffic from many machines?", ["DDoS", "Phishing", "Brute force", "Tailgating"], 0, "A distributed denial of service attack uses many systems to overwhelm a target."],
+["c2d2", "Which attack tries every possible password?", ["Brute force", "Dictionary", "Spoofing", "Vishing"], 0, "Brute force tries all combinations; a dictionary attack tries likely words."],
+["c2d2", "Which attack intercepts traffic between two parties?", ["On-path attack", "SQL injection", "Whaling attack", "Shoulder surfing"], 0, "An on-path attacker sits between victims to read or alter traffic."],
+["c2d2", "Which attack inserts commands into a website's database query?", ["SQL injection", "Cross-site scripting", "Evil twin", "Impersonation"], 0, "SQL injection sends database commands through input fields."],
+["c2d2", "Which attack sets up a fake access point with a real network's name?", ["Evil twin", "Rogue antivirus", "Spear phishing", "Botnet"], 0, "An evil twin copies a trusted SSID to capture traffic or logins."],
+["c2d2", "Which malware hides deep in the OS to keep admin-level access?", ["Rootkit", "Adware", "Spyware", "Worm"], 0, "Rootkits hide at kernel or boot level and are hard to remove."],
+["c2d2", "Which malware spreads across a network on its own?", ["Worm", "Trojan", "Keylogger", "Adware"], 0, "Worms self-replicate; Trojans need someone to run them."],
+["c2d2", "Which malware records keystrokes to steal passwords?", ["Keylogger", "Ransomware", "Rootkit", "Cryptominer"], 0, "Keyloggers capture what you type."],
+["c2d2", "Which malware secretly uses a PC's CPU or GPU to mine cryptocurrency?", ["Cryptominer", "Spyware", "Worm", "Boot sector virus"], 0, "Cryptominers cause high CPU or GPU use, heat and slowness."],
+["c2d2", "Which physical control stops tailgating by letting one person through at a time?", ["Access control vestibule", "Bollards", "Video surveillance", "Motion sensors"], 0, "An access control vestibule (mantrap) admits one person at a time."],
+["c2d2", "Which physical security device stops vehicles from reaching a building entrance?", ["Bollards", "Badge reader", "Privacy filter", "Cable lock"], 0, "Bollards are posts that block vehicles."],
+["c2d2", "Which security principle requires users to have only the permissions their job needs?", ["Least privilege", "Zero trust", "Defense in depth", "Separation of duties"], 0, "Least privilege limits access to what's needed."],
+["c2d2", "Which Windows account type should be used for daily work?", ["Standard user", "Administrator", "Guest", "System"], 0, "Daily use as a standard user limits what malware can change."],
+["c2d2", "Which Windows feature prompts before apps make system changes?", ["User Account Control (UAC)", "Windows Hello sign-in", "BitLocker encryption", "Microsoft Defender Firewall"], 0, "UAC asks for consent or admin credentials before elevated changes."],
+["c2d2", "Which Windows feature lets users sign in with a face or fingerprint?", ["Windows Hello", "Credential Manager", "EFS", "Group Policy"], 0, "Windows Hello supports PIN, face and fingerprint sign-in."],
+["c2d2", "Where should a firewall rule be added to allow an app through Windows' built-in firewall?", ["Windows Defender Firewall > Allow an app", "Device Manager > Network adapters", "Disk Management > Volumes", "Task Scheduler > Triggers"], 0, "Allow an app through firewall, or Advanced Security rules, controls access."],
+["c2d2", "Which setting should be changed first on a new SOHO router?", ["The default admin password", "The SSID broadcast channel width", "The LED brightness", "The time zone"], 0, "Default credentials are public knowledge; change them immediately."],
+["c2d2", "Which SOHO router feature should be disabled because it's easily attacked?", ["WPS", "DHCP", "NAT", "Firmware updates"], 0, "WPS PINs can be brute-forced; turn WPS off."],
+["c2d2", "Which router feature sends inbound traffic on a port to one internal device?", ["Port forwarding", "Content filtering", "MAC filtering", "DHCP reservation"], 0, "Port forwarding maps an external port to an internal IP and port."],
+["c2d2", "Which router feature always gives a printer the same IP from DHCP?", ["DHCP reservation", "Port triggering", "UPnP", "DMZ"], 0, "A reservation ties a MAC address to a fixed DHCP address."],
+["c2d2", "Which mobile security feature erases a phone after too many failed unlocks?", ["Failed login attempt wipe", "Short screen timeout", "Bluetooth pairing lock", "Airplane mode default"], 0, "Devices can wipe after a set number of failed unlock attempts."],
+["c2d2", "Which browser feature should be used to check a site's certificate?", ["The padlock / site information icon", "The browser's download manager", "The private browsing window", "The bookmarks bar"], 0, "The padlock shows certificate details and who issued it."],
+["c2d2", "Which browser setting blocks sites from tracking users across other sites?", ["Tracking prevention", "Allowing pop-ups for all sites", "Turning on hardware acceleration", "Turning on password autofill"], 0, "Tracking prevention limits cross-site cookies and trackers."],
+["c2d2", "Which method securely wipes a drive for reuse inside the company?", ["A secure erase or multi-pass overwrite", "A quick format of the drive", "Deleting all the user's files", "Emptying the recycle bin"], 0, "Overwriting or secure erase removes data while keeping the drive usable."],
+["c2d2", "Which protocol provides AAA for Wi-Fi with each user's own credentials?", ["RADIUS with WPA2/WPA3-Enterprise", "WPA2-Personal with a shared key", "WEP with a 128-bit key", "WPS push-button setup"], 0, "Enterprise Wi-Fi uses 802.1X with a RADIUS server."],
+["c2d2", "Which practice means 'never trust, always verify' for every access request?", ["Zero trust", "Least privilege", "Implicit deny", "Defense in depth"], 0, "Zero trust verifies every request regardless of network location."],
+["c2d2", "A user gets a call from 'IT' asking for their password. What is this?", ["Vishing (voice phishing)", "Smishing (SMS phishing)", "Whaling (executive phishing)", "Evil twin (fake access point)"], 0, "Voice-based social engineering is vishing. IT should never ask for passwords."],
+["c2d3", "Windows is slow to start. Which tool disables unnecessary startup apps?", ["Task Manager > Startup apps", "Disk Management > Volumes", "Event Viewer > System log", "Device Manager > Devices"], 0, "The Startup tab shows each app's startup impact; disable ones not needed."],
+["c2d3", "An app freezes and won't close. What is the first step?", ["End it in Task Manager", "Reinstall Windows", "Replace the RAM", "Run chkdsk"], 0, "End the frozen task before trying bigger fixes."],
+["c2d3", "Windows shows a profile load error and a temporary profile. What is the likely problem?", ["A corrupt user profile", "A bad network cable", "An expired certificate", "A full recycle bin"], 0, "Corrupt profiles load as temporary; rebuild or repair the profile."],
+["c2d3", "After an update, a PC's display resolution is wrong and can't be changed. What should be reinstalled?", ["The graphics driver", "The keyboard driver", "The browser", "The printer"], 0, "A basic display driver limits resolution; install the proper graphics driver."],
+["c2d3", "An app worked yesterday and fails after last night's update. What is a quick fix?", ["Uninstall the update or roll back the app", "Reformat the drive and reinstall", "Replace the CPU and RAM", "Change the PC's IP address"], 0, "Roll back what changed most recently."],
+["c2d3", "A PC randomly reboots with no error. Where can you find what happened before each reboot?", ["Event Viewer System log", "Disk Management", "Performance Monitor", "Resource Monitor"], 0, "Event Viewer logs errors and unexpected shutdowns."],
+["c2d3", "Windows says a service failed to start because a dependency failed. Where do you check dependencies?", ["services.msc > Dependencies tab", "Device Manager > device properties", "Control Panel > Sound > Playback", "Task Scheduler > task history"], 0, "The Dependencies tab lists the services it needs."],
+["c2d3", "Which Windows tool restores system files and settings to an earlier point without touching personal files?", ["System Restore", "Reset this PC", "File History", "Disk Cleanup"], 0, "System Restore rolls back system files, drivers and registry."],
+["c2d3", "Which recovery option reinstalls Windows and can keep personal files?", ["Reset this PC (Keep my files)", "System Restore (to a restore point)", "Startup Repair (automatic)", "Safe Mode (minimal drivers)"], 0, "Reset this PC reinstalls Windows and can keep files, but removes apps."],
+["c2d3", "A program says 'missing DLL' after another app was removed. What should be done?", ["Repair or reinstall the program", "Replace the hard drive", "Change the DNS server", "Update the UEFI firmware"], 0, "Repairing or reinstalling restores its shared files."],
+["c2d3", "A browser shows many pop-ups and an unknown extension. What should be done first?", ["Remove the extension and scan for malware", "Reinstall the OS right away", "Clear only the browsing history", "Change the screen resolution"], 0, "Remove the unwanted extension, then scan."],
+["c2d3", "A phone's screen won't rotate. What should be checked first?", ["Rotation lock setting", "Battery health", "Carrier settings", "Bluetooth"], 0, "Rotation lock (or the app) may be keeping it in one orientation."],
+["c2d3", "A phone is very slow and storage is 99% full. What should be done?", ["Free up storage", "Update the carrier", "Turn off Wi-Fi", "Factory reset immediately"], 0, "Full storage slows phones; remove apps, media and cached data."],
+["c2d3", "A mobile app can't connect over cellular but works on Wi-Fi. What should be checked?", ["The app's cellular data permission", "The phone's Bluetooth version", "The screen brightness setting", "The NFC payment setting"], 0, "Many phones let you block cellular data per app."],
+["c2d3", "A phone's Bluetooth headset keeps dropping. What is a good first step?", ["Forget and re-pair the device", "Factory reset the phone", "Replace the SIM", "Disable Wi-Fi calling"], 0, "Re-pairing refreshes the Bluetooth link and keys."],
+["c2d3", "An app on a company phone won't install and says it's blocked. What is the likely reason?", ["MDM policy blocks it", "The battery is low", "The screen is cracked", "The SIM is locked"], 0, "MDM can restrict which apps are allowed."],
+["c2d3", "A user gets 'low memory' warnings in Windows with few apps open. What should be checked?", ["A memory-leaking process", "A loose monitor cable", "An old printer driver", "The wrong keyboard layout"], 0, "A leaking process grows its memory use until the system runs short."],
+["c2d3", "Windows Update keeps failing with the same error. What built-in tool helps first?", ["Windows Update troubleshooter", "Disk Management console", "Device Manager console", "Character Map tool"], 0, "The troubleshooter resets update components and fixes common errors."],
+["c2d3", "After malware removal, the PC still can't browse; proxy settings point to 127.0.0.1. What should be done?", ["Reset the proxy settings", "Replace the NIC", "Reinstall the printer", "Defragment the disk"], 0, "Malware often sets a fake proxy; clear it in Internet Options or Settings."],
+["c2d3", "Files have been renamed with strange extensions and won't open. What is the likely cause?", ["Ransomware", "A full disk", "A bad monitor", "A loose cable"], 0, "Encrypted, renamed files are a sign of ransomware. Isolate the PC."],
+["c2d3", "A user's phone sends texts they didn't write and uses lots of data. What should be suspected?", ["Malware or a malicious app", "A weak signal", "Low brightness", "Old screen protector"], 0, "Unexpected data use and messages suggest a compromised app."],
+["c2d3", "A PC boots to a black screen with a cursor after login. Which tool can start explorer.exe again?", ["Task Manager > Run new task", "Disk Management", "Device Manager", "Control Panel > Mouse"], 0, "Use Ctrl+Shift+Esc, then File > Run new task > explorer.exe."],
+["c2d4", "Which document lists a company's hardware, software and their owners?", ["Asset inventory", "Acceptable use policy", "Incident report", "SLA"], 0, "An asset inventory tracks devices, licenses and owners."],
+["c2d4", "Which document defines how fast IT must respond to tickets?", ["SLA (service-level agreement)", "AUP (acceptable use policy)", "NDA (nondisclosure agreement)", "SDS (safety data sheet)"], 0, "An SLA sets response and resolution times."],
+["c2d4", "Which ticket field records what the user reported, in their words?", ["Problem description", "Resolution notes", "Asset tag", "Priority level"], 0, "The description captures the reported issue."],
+["c2d4", "Which document should be updated so others can solve the same problem later?", ["Knowledge base article", "Purchase order", "Asset tag", "Change freeze notice"], 0, "A knowledge base stores solutions for reuse."],
+["c2d4", "Which policy tells employees what they may and may not do on company systems?", ["Acceptable use policy (AUP)", "Service-level agreement (SLA)", "Change request form", "Rollback plan"], 0, "The AUP defines acceptable use."],
+["c2d4", "Which type of software license allows use by a set number of users?", ["Per-seat or per-user license", "Open-source license", "Personal license only", "Trial license"], 0, "Per-seat licenses cover a number of users or devices."],
+["c2d4", "What should a tech do with company data found on a device being recycled?", ["Follow the data destruction policy", "Copy it to a USB drive first", "Leave it for the recycler", "Email it back to the user"], 0, "Use the approved wiping or destruction process."],
+["c2d4", "Which remote access tool lets a tech see a user's screen with their permission?", ["Remote assistance tool", "A Telnet session to the PC", "An FTP connection to the PC", "An SMTP relay to the PC"], 0, "Remote assistance tools share the screen and need user consent."],
+["c2d4", "Which remote access protocol gives a full graphical desktop on Windows?", ["RDP", "SSH", "Telnet", "SNMP"], 0, "Remote Desktop Protocol delivers a full Windows desktop."],
+["c2d4", "Which security risk comes with third-party remote access tools?", ["Attackers can abuse them for access", "They slow down network printers", "They change the PC's time zone", "They block the PC's Wi-Fi"], 0, "Scammers and attackers use remote tools; limit and monitor them."],
+["c2d4", "Which backup rotation keeps daily, weekly and monthly sets?", ["Grandfather-father-son (GFS)", "3-2-1 (three copies, two media)", "Synthetic full backups", "Hourly snapshots only"], 0, "GFS keeps daily (son), weekly (father) and monthly (grandfather) backups."],
+["c2d4", "How should old CRT monitors and batteries be disposed of?", ["Approved recycling per local rules", "In the regular office trash", "Stored in a closet indefinitely", "Sold online as working units"], 0, "They contain hazardous materials; follow local disposal rules and the SDS."],
+["c2d4", "Which tool protects equipment from voltage spikes but not outages?", ["Surge suppressor", "UPS", "Generator", "Power supply unit"], 0, "A surge suppressor clamps spikes; a UPS also covers outages."],
+["c2d4", "A tech must lift a heavy server. What is the correct method?", ["Lift with the legs; get help", "Bend at the waist and lift with your back", "Drag it across the floor by its rails", "Lift it alone as fast as possible"], 0, "Lift with your legs and use a team lift for heavy items."],
+["c2d4", "What should a tech do when a customer is on a personal call during the visit?", ["Wait politely and stay professional", "Interrupt to ask them to hang up", "Leave and reschedule without notice", "Start working on their phone instead"], 0, "Stay professional and patient."],
+["c2d4", "What should a tech avoid when explaining a fix to a non-technical user?", ["Jargon and acronyms", "Clear steps", "Confirming understanding", "Setting expectations"], 0, "Use plain language and check they understand."],
+["c2d4", "Which script language is native to Linux shells?", ["Bash (.sh)", "PowerShell (.ps1)", "VBScript (.vbs)", "Batch (.bat)"], 0, ".sh scripts run in Bash and other Unix shells."],
+["c2d4", "What is a use case for a script on many PCs?", ["Mapping a network drive at login", "Repairing a cracked screen", "Replacing a fan", "Recycling toner"], 0, "Scripts automate tasks such as drive mapping, updates and restarts."]
+];
+Q.push(...Q1,...Q2);
+
+// New cards. Appended after the existing C so saved progress stays on the right cards.
+const C_MORE=[
+// SOHO router setup
+["c2d2","SOHO router: first steps on a new router","Change the default admin password\nUpdate the firmware\nSet WPA3 (or WPA2-AES) with a strong passphrase\nDisable WPS\nChange the default SSID\nTurn off remote admin unless needed"],
+["c2d2","SOHO router: port forwarding vs. DMZ","Port forwarding sends one external port to one internal IP and port.\nA DMZ host gets all unsolicited inbound traffic, which is risky; avoid it."],
+["c2d2","SOHO router: DHCP reservation","Ties a device's MAC address to a fixed IP from DHCP, so printers and servers keep the same address."],
+["c2d2","SOHO router: content filtering and UPnP","Content filtering blocks site categories or keywords.\nUPnP lets apps open ports automatically; disable it if you don't need it."],
+["c2d2","SOHO router: guest network","A separate SSID that gives visitors internet but no access to internal devices."],
+["c2d2","SOHO router: static IP for a device","Pick an address in the same subnet, outside the DHCP pool, with the right mask, gateway and DNS. Or use a DHCP reservation."],
+// Printer configuration
+["c1d3","Printer: sharing and network setup","Share from a PC (the PC must stay on) or connect the printer to the network with its own IP. Use a DHCP reservation or static IP so clients don't lose it."],
+["c1d3","Printer: secure printing","Users release jobs with a PIN or badge at the printer, so confidential pages don't sit in the tray."],
+["c1d3","Printer: audit logs and user authentication","Printers can require sign-in and keep logs of who printed what, to control cost and sensitive documents."],
+["c1d3","Printer: scan to email, folder or cloud","Multifunction printers send scans by SMTP email, SMB to a shared folder, or to cloud storage. Each needs correct server details and credentials."],
+["c1d3","Printer: calibrate and maintain","Calibrate inkjets to align heads and colors. Laser maintenance kits replace the fuser and rollers. Thermal printers need head cleaning."],
+// Windows Settings and Control Panel
+["c2d1","Windows: Control Panel vs. Settings","Most options now live in Settings, but Control Panel still holds Device Manager links, Programs and Features, Internet Options, Mail, Credential Manager, Power Options and more."],
+["c2d1","Windows: Internet Options","Control Panel applet for proxy settings, security zones, certificates and resetting legacy browser settings."],
+["c2d1","Windows: Credential Manager","Stores saved passwords for websites, network shares and apps. Clear stale entries when a password changes."],
+["c2d1","Windows: Programs and Features","Uninstall or repair desktop programs, and turn Windows features (such as Hyper-V) on or off."],
+["c2d1","Windows: File Explorer options","Show file extensions and hidden files, which helps spot malware like invoice.pdf.exe."],
+["c2d1","Windows: Network and Sharing Center","Shows connections, changes adapter settings and sharing options. Network profile Public vs. Private controls discovery and firewall rules."],
+["c2d1","Windows: Settings > Privacy & security","App permissions for camera, microphone and location, plus Windows Security and device encryption."],
+["c2d1","Windows: Settings > Time & language","Time zone, automatic time sync and region. A wrong clock breaks certificates and Kerberos sign-in."],
+["c2d1","Windows: Settings > Update & Security / Windows Update","Install, pause and view update history, uninstall updates, and set active hours."],
+["c2d1","Windows: Resource Monitor","Detailed live view of CPU, memory, disk and network per process. Opened from Task Manager or resmon."],
+// macOS
+["c2d1","macOS: System Settings","Accounts, network, displays, privacy permissions and software updates. (Called System Preferences before macOS 13.)"],
+["c2d1","macOS: Terminal and Console","Terminal runs shell commands (zsh). Console shows system logs for troubleshooting."],
+["c2d1","macOS: Recovery","Hold Command-R (Intel) or the power button (Apple silicon) to reinstall macOS, restore from Time Machine or run Disk Utility."],
+["c2d1","macOS: .dmg, .pkg and .app","A .dmg is a disk image you mount; drag the .app to Applications. A .pkg runs an installer. Remove apps by dragging them to the Trash."],
+["c2d1","macOS: iCloud and Continuity","iCloud syncs files, photos and Keychain. Continuity features include Handoff, AirDrop and Universal Clipboard."],
+// Linux
+["c2d1","Linux: users and groups","useradd and passwd create users; groups control shared access. The root user has full control; use sudo instead of logging in as root."],
+["c2d1","Linux: file permissions rwx","r = 4, w = 2, x = 1. chmod 640 means owner read/write, group read, others nothing."],
+["c2d1","Linux: package files .deb and .rpm","Debian and Ubuntu use .deb packages (apt). Red Hat and Fedora use .rpm packages (dnf)."],
+["c2d1","Linux: /etc/passwd and /etc/shadow","/etc/passwd lists accounts. /etc/shadow stores password hashes and is readable only by root."],
+["c2d1","Linux: man, help and --help","man shows a command's manual; most commands also print usage with --help."]
+];
+
+// CompTIA A+ acronyms (from the 220-1201/1202 acronym lists). Shown as their own deck.
+const ACR=[
+["AAA","Authentication, authorization and accounting"],["AC","Alternating current"],["ACL","Access control list"],["AD","Active Directory"],["AES","Advanced Encryption Standard"],["AP","Access point"],["APFS","Apple File System"],["APIPA","Automatic Private IP Addressing"],["ARM","Advanced RISC Machine"],["ATX","Advanced Technology Extended"],["AUP","Acceptable use policy"],
+["BIOS","Basic Input/Output System"],["BSOD","Blue screen of death"],["BYOD","Bring your own device"],["CAB","Change advisory board"],["CIDR","Classless Inter-Domain Routing"],["CMOS","Complementary metal-oxide semiconductor"],["CPU","Central processing unit"],["CRT","Cathode-ray tube"],["DaaS","Desktop as a service"],["DDoS","Distributed denial of service"],["DDR","Double data rate"],["DHCP","Dynamic Host Configuration Protocol"],["DIMM","Dual inline memory module"],["DLP","Data loss prevention"],["DMZ","Demilitarized zone"],["DNS","Domain Name System"],["DoS","Denial of service"],["DRM","Digital rights management"],["DSL","Digital subscriber line"],["DVI","Digital Visual Interface"],
+["ECC","Error-correcting code"],["EFS","Encrypting File System"],["EOL","End of life"],["ESD","Electrostatic discharge"],["EULA","End-user license agreement"],["exFAT","Extensible File Allocation Table"],["FAT32","File Allocation Table, 32-bit"],["FTP","File Transfer Protocol"],["GFS","Grandfather-father-son"],["GPT","GUID Partition Table"],["GPU","Graphics processing unit"],["GDPR","General Data Protection Regulation"],["HDD","Hard disk drive"],["HDMI","High-Definition Multimedia Interface"],["HSM","Hardware security module"],["HTTP","Hypertext Transfer Protocol"],["HTTPS","Hypertext Transfer Protocol Secure"],
+["IaaS","Infrastructure as a service"],["IMAP","Internet Message Access Protocol"],["IoT","Internet of Things"],["IP","Internet Protocol"],["IPS","In-plane switching (display) / intrusion prevention system"],["ISP","Internet service provider"],["KVM","Keyboard, video, mouse (switch); also kernel-based virtual machine"],["LAN","Local area network"],["LDAP","Lightweight Directory Access Protocol"],["LTE","Long-Term Evolution"],["MAC","Media access control (address)"],["MAN","Metropolitan area network"],["MBR","Master boot record"],["MDM","Mobile device management"],["MFA","Multifactor authentication"],["MSDS / SDS","(Material) safety data sheet"],["NAS","Network-attached storage"],["NAT","Network address translation"],["NFC","Near-field communication"],["NIC","Network interface card"],["NTFS","New Technology File System"],["NVMe","Non-Volatile Memory Express"],
+["OLED","Organic light-emitting diode"],["OS","Operating system"],["PaaS","Platform as a service"],["PAN","Personal area network"],["PCIe","Peripheral Component Interconnect Express"],["PCI DSS","Payment Card Industry Data Security Standard"],["PHI","Protected health information"],["PII","Personally identifiable information"],["PoE","Power over Ethernet"],["POP3","Post Office Protocol 3"],["POST","Power-on self-test"],["PSU","Power supply unit"],["PXE","Preboot Execution Environment"],["RADIUS","Remote Authentication Dial-In User Service"],["RAID","Redundant array of independent disks"],["RAM","Random-access memory"],["RDP","Remote Desktop Protocol"],["RFID","Radio-frequency identification"],["RJ45","Registered jack 45"],
+["SaaS","Software as a service"],["SAE","Simultaneous Authentication of Equals"],["SAN","Storage area network"],["SATA","Serial ATA"],["SLA","Service-level agreement"],["SMB","Server Message Block"],["SMTP","Simple Mail Transfer Protocol"],["SNMP","Simple Network Management Protocol"],["SODIMM","Small outline DIMM"],["SOHO","Small office/home office"],["SSD","Solid-state drive"],["SSH","Secure Shell"],["SSID","Service set identifier"],["SSO","Single sign-on"],["TACACS+","Terminal Access Controller Access-Control System Plus"],["TCP","Transmission Control Protocol"],["TKIP","Temporal Key Integrity Protocol"],["TPM","Trusted Platform Module"],
+["UAC","User Account Control"],["UDP","User Datagram Protocol"],["UEFI","Unified Extensible Firmware Interface"],["UPS","Uninterruptible power supply"],["USB","Universal Serial Bus"],["UTM","Unified threat management"],["VDI","Virtual desktop infrastructure"],["VLAN","Virtual LAN"],["VM","Virtual machine"],["VPN","Virtual private network"],["WAN","Wide area network"],["WAP","Wireless access point"],["WEP","Wired Equivalent Privacy"],["WinRE","Windows Recovery Environment"],["WPA","Wi-Fi Protected Access"],["WPS","Wi-Fi Protected Setup"],["XFS","Extents File System (Linux)"]
+];
+// Extra cards and acronyms are appended so saved progress stays on the right cards.
+C.push(...C_MORE,...ACR.map(a=>["xac","What does "+a[0]+" stand for?",a[1]]));
+D.xac=["A+","Acronyms",0];
+
+// Performance-based labs. type: order | match | form. Scored by the share of items or fields that are right.
+const LABS=[
+{id:"laser",type:"order",dom:"c1d3",t:"Put the laser printing steps in order",
+ prompt:"Arrange the seven steps of the laser imaging process from first to last.",
+ items:["Processing","Charging","Exposing","Developing","Transferring","Fusing","Cleaning"],
+ exp:"The drum is charged, the laser exposes the image, toner develops onto it, it transfers to paper, heat fuses it, and the drum is cleaned."},
+{id:"malware",type:"order",dom:"c2d2",t:"Put the malware removal steps in order",
+ prompt:"A user's PC shows pop-ups and browser redirects. Arrange CompTIA's malware removal steps in order.",
+ items:["Investigate and verify malware symptoms","Quarantine infected systems","Disable System Restore in Windows Home","Remediate infected systems","Schedule scans and run updates","Enable System Restore and create a restore point","Educate the end user"],
+ exp:"Verify, isolate, clear restore points, clean, keep it clean, make a fresh restore point, then teach the user."},
+{id:"dora",type:"order",dom:"c1d2",t:"Order the DHCP lease process",
+ prompt:"A laptop joins the network. Put the DHCP messages in the order they happen.",
+ items:["Discover (client broadcasts)","Offer (server proposes an address)","Request (client asks for that address)","Acknowledge (server confirms the lease)"],
+ exp:"DORA: Discover, Offer, Request, Acknowledge."},
+{id:"ports",type:"match",dom:"c1d2",t:"Match protocols to ports",
+ prompt:"A firewall rule list needs the default port for each service.",
+ pairs:[["FTP","20-21"],["SSH","22"],["DNS","53"],["HTTPS","443"],["SMB","445"],["RDP","3389"]],
+ exp:"Memorize the 14 ports on the 220-1201 list; these six come up most."},
+{id:"cables",type:"match",dom:"c1d2",t:"Match cables and connectors to their use",
+ prompt:"Pick the best use for each cable or connector.",
+ pairs:[["Cat 6a","10 Gbps Ethernet to 100 m"],["Single-mode fiber","Long-distance links using lasers"],["RG-6 coax","Cable modem connection"],["RJ11","Telephone line or DSL"],["LC connector","Small push-pull fiber connector"],["USB-C","Reversible port for power, data and video"]],
+ exp:"Copper Cat 6a for 10 Gbps runs, single-mode fiber for distance, RG-6 for cable internet, RJ11 for phone lines."},
+{id:"wintools",type:"match",dom:"c2d1",t:"Match the Windows tool to the task",
+ prompt:"A help desk ticket needs the right tool for each task.",
+ pairs:[["Device Manager","Roll back a graphics driver"],["Event Viewer","Find why a service failed at boot"],["Disk Management","Extend a partition and change a drive letter"],["Task Scheduler","Run a cleanup script every night"],["Services (services.msc)","Set a service to start automatically"],["Performance Monitor","Track CPU and disk counters over a day"]],
+ exp:"Each console has a narrow job; the exam often describes the job and asks for the tool."},
+{id:"raid",type:"match",dom:"c1d3",t:"Match RAID levels",
+ prompt:"A server build sheet lists five RAID options. Match each to its description.",
+ pairs:[["RAID 0","Striping only; fast, no fault tolerance"],["RAID 1","Mirroring two drives"],["RAID 5","Striping with parity; min 3 drives"],["RAID 6","Double parity; survives two failures"],["RAID 10","Striped mirrors; min 4 drives"]],
+ exp:"0 stripes, 1 mirrors, 5 adds single parity, 6 double parity, 10 stripes across mirrors."},
+{id:"linux",type:"match",dom:"c2d1",t:"Match Linux commands",
+ prompt:"Pick the command for each task on an Ubuntu server.",
+ pairs:[["chmod","Change a file's permissions"],["chown","Change a file's owner"],["sudo","Run one command as root"],["grep","Search text for a pattern"],["df","Show free space on file systems"],["apt","Install a software package"]],
+ exp:"chmod sets rwx bits, chown sets owner, sudo elevates, grep searches, df shows space, apt installs on Debian/Ubuntu."},
+{id:"social",type:"match",dom:"c2d2",t:"Identify the attack",
+ prompt:"Match each incident to the attack it describes.",
+ pairs:[["A text says your parcel is held; tap the link","Smishing"],["A caller claiming to be IT asks for a password","Vishing"],["Someone follows staff through a badge door","Tailgating"],["An email to the CFO fakes the CEO's request","Whaling"],["A fake hotspot copies the café's Wi-Fi name","Evil twin"],["A visitor watches a user type a PIN","Shoulder surfing"]],
+ exp:"Match the channel or method: SMS, voice, physical entry, executive target, rogue AP, observation."},
+{id:"backup",type:"match",dom:"c2d4",t:"Match backup types",
+ prompt:"Backups ran Sunday (full) and each night after. Match each backup type to what a Thursday restore needs.",
+ pairs:[["Full every night","Thursday's full backup only"],["Incremental","Sunday's full plus every incremental since"],["Differential","Sunday's full plus Thursday's differential"],["Synthetic full","One full built from the full and incrementals"]],
+ exp:"Incrementals chain back to the full; differentials only need the last one."},
+{id:"cloud",type:"match",dom:"c1d4",t:"Match the cloud model",
+ prompt:"Match each scenario to the cloud model it describes.",
+ pairs:[["Rent VMs and manage the OS yourself","IaaS"],["Deploy code to a managed runtime","PaaS"],["Use Microsoft 365 for email","SaaS"],["On-site servers plus public cloud for peaks","Hybrid"],["Several hospitals share one compliant cloud","Community"],["One company's cloud in its own data center","Private"]],
+ exp:"IaaS gives infrastructure, PaaS a platform, SaaS finished software; deployment is public, private, hybrid or community."},
+{id:"printfix",type:"match",dom:"c1d5",t:"Match printer symptoms to the fix",
+ prompt:"Tickets from the second floor. Match each symptom to the likeliest fix.",
+ pairs:[["Toner rubs off the page","Replace the fuser"],["A faint copy of the last page appears","Check the drum and cleaning"],["Completely blank pages after a new cartridge","Remove the toner seal"],["Several sheets feed at once","Replace the separation pad"],["Pages of random characters","Install the correct driver"],["Receipts print faint","Clean the thermal head or change paper"]],
+ exp:"Map each symptom to the part of the process that produces it."},
+{id:"soho",type:"form",dom:"c2d2",t:"Secure a new SOHO router",
+ prompt:"A dental office just installed a new wireless router. Configure it to these requirements:\n• Strongest wireless security the router offers\n• No easy PIN-based joining\n• No admin access from the internet\n• Fix known vulnerabilities\n• Visitors get internet only\n• Don't keep the factory name or password",
+ fields:[
+  {id:"admin",label:"Admin password",opts:["Keep factory default (admin)","Change to a strong, unique password"],ok:[1]},
+  {id:"ssid",label:"Wireless network name (SSID)",opts:["NETGEAR-5G (factory default)","SmileDental-Staff"],ok:[1]},
+  {id:"sec",label:"Wireless security",opts:["Open","WEP","WPA2-Personal (TKIP)","WPA2-Personal (AES)","WPA3-Personal"],ok:[4]},
+  {id:"wps",label:"WPS",opts:["On","Off"],ok:[1]},
+  {id:"remote",label:"Remote management from WAN",opts:["On","Off"],ok:[1]},
+  {id:"fw",label:"Firmware",opts:["Keep shipped version","Update to the latest version"],ok:[1]},
+  {id:"guest",label:"Guest network",opts:["Off (share the staff Wi-Fi)","On, isolated from the staff network"],ok:[1]}],
+ exp:"Change defaults, use WPA3, turn off WPS and remote admin, patch firmware, and put visitors on an isolated guest network."},
+{id:"staticip",type:"form",dom:"c1d2",t:"Give a printer a static IP",
+ prompt:"Network: 192.168.10.0/24. Router and DNS: 192.168.10.1. DHCP hands out 192.168.10.100 to .199. Give the new network printer a static address that won't conflict.",
+ fields:[
+  {id:"ip",label:"IP address",opts:["192.168.10.150","192.168.10.20","192.168.11.20","192.168.10.255"],ok:[1]},
+  {id:"mask",label:"Subnet mask",opts:["255.255.0.0","255.255.255.0","255.255.255.255","255.0.0.0"],ok:[1]},
+  {id:"gw",label:"Default gateway",opts:["192.168.10.1","192.168.10.20","192.168.10.255","0.0.0.0"],ok:[0]},
+  {id:"dns",label:"DNS server",opts:["192.168.10.1","169.254.0.1","127.0.0.1","192.168.10.0"],ok:[0]}],
+ exp:".150 is inside the DHCP pool and could conflict; .11.20 is another subnet; .255 is the broadcast address. Use .20 with a /24 mask, the router as gateway and DNS."}
+];
+
 const P=[
 ["20, 21","FTP","TCP","File transfer (20 data, 21 control)"],["22","SSH / SFTP","TCP","Secure remote shell and file transfer"],["23","Telnet","TCP","Unencrypted remote shell"],["25","SMTP","TCP","Sends e-mail"],["53","DNS","TCP/UDP","Name resolution (queries mostly UDP, zone transfers TCP)"],["67, 68","DHCP","UDP","Automatic IP addressing"],["80","HTTP","TCP","Web, unencrypted"],["110","POP3","TCP","Downloads e-mail"],["137-139","NetBIOS / NetBT","TCP/UDP","Legacy Windows name and file sharing"],["143","IMAP","TCP","Syncs e-mail on the server"],["389","LDAP","TCP/UDP","Directory lookups"],["443","HTTPS","TCP","Secure web"],["445","SMB / CIFS","TCP","Windows file and printer sharing"],["3389","RDP","TCP","Remote Desktop"]];
 
@@ -495,8 +875,9 @@ const L=[
 ["Backup types and rules","Core 2, domain 4. Know every item; order isn't tested.",["Full: everything, slowest backup, fastest restore","Incremental: since the last backup, fastest backup, restore needs full + every incremental","Differential: since the last full, restore needs full + last differential","Synthetic full: built from full + incrementals on the backup server","3-2-1: 3 copies, 2 media, 1 off-site","GFS: grandfather-father-son rotation"],0]
 ];
 
-const APP_VERSION="1.1.0";
+const APP_VERSION="1.2.0";
 const CHANGELOG=[
+["1.2.0","2026-12-04",["Timed practice exams: up to 90 questions in 90 minutes with labs, flagging, an estimated 100-900 score and a full review.","Labs: 14 hands-on tasks (order, match, configure a router or static IP), like the exam's performance-based questions.","262 quiz questions (up from 78), Weak spots and Photo ID modes, an Acronyms deck, search and a readiness score.","Android app: daily study reminder and Share backup."]],
 ["1.1.0","2026-12-04",["New In-depth mode: full explanations, real-world examples, photos and diagrams, and why each wrong quiz answer is wrong.","New Cases tab: 12 troubleshooting case studies to work through step by step.","Quick mode keeps answers short, with a Go deeper link on every card and question."]],
 ["1.0.0","2026-12-04",["Now hosted on GitHub Pages with in-app updates, install to home screen and offline use.","Quiz answers are shuffled and questions are weighted by exam domain.","Spaced review on a 1, 3, 7, 14, 30-day schedule, with recall boxes and Ask why notes.","Content checked against the 220-1201 and 220-1202 objectives, including the new AI topics."]]
 ];
@@ -584,11 +965,80 @@ const WHY=[
 // In-depth topics. Each card and quiz question links to the first topic whose pattern matches its text.
 // [key, title, pattern, [paragraphs], example, [pictures]]  Pictures: photo ids or "svg:<diagram>".
 const TOPICS=[
-["safety","Safety and the environment","\\bESD\\b|wrist strap|\\bSDS\\b|extinguisher|electrical fires|replacing RAM|safe handling",
+["safety","Safety and the environment","\\bESD\\b|wrist strap|\\bSDS\\b|extinguisher|electrical fires|replacing RAM|safe handling|\\bCRT\\b|disposed|voltage spikes|surge|heavy server|lift",
 ["Static can destroy components without you feeling it. Wear a grounded wrist strap, work on an anti-static mat, and keep parts in anti-static bags.",
 "Safety data sheets (SDS) explain how to handle and dispose of toner, batteries and chemicals. Use a Class C (or CO2/ABC) extinguisher on electrical fires, never water. Lift with your legs and unplug equipment before opening it."],
 "A tech installs RAM on carpet without a strap and the PC won't POST. Next time they clip a wrist strap to the case frame and work on a mat.",
 ["esd"]],
+
+["soho","Setting up a SOHO router","SOHO|router:|port forwarding|\\bDMZ\\b|DHCP reservation|UPnP|guest network|\\bWPS\\b|default admin password",
+["On a new small-office router, change the default admin password first, then update the firmware. Use WPA3 (or WPA2 with AES) and a strong passphrase, turn off WPS, and turn off remote administration unless it's truly needed. Rename the SSID so it doesn't reveal the router model.",
+"Port forwarding sends one outside port to one inside device; it's safer than putting a device in the DMZ, which exposes it completely. A DHCP reservation keeps printers and servers on the same address. A guest network gives visitors internet without reaching internal devices. Disable UPnP if nothing needs it."],
+"A dental office's new router still has the password 'admin'. The tech changes it, updates the firmware, sets WPA3, disables WPS, reserves an address for the X-ray PC, and creates an isolated guest Wi-Fi for the waiting room.",
+["access-point"]],
+
+["printcfg","Printer setup and security","^Printer:|duplex|collate|Print Spooler|print spooler|secure print|both sides|page order|many users print",
+["Network printers get a fixed address (DHCP reservation or static IP) so clients don't lose them. Share from a print server for central drivers and queues, or connect clients directly to the printer's IP.",
+"Duplex prints both sides; collate keeps multi-page copies in order. Secure printing holds a job until the user enters a PIN or badges in. Scan-to-email needs SMTP settings; scan-to-folder needs an SMB share and credentials. Stuck jobs usually clear by restarting the Print Spooler service."],
+"After the office printer gets a new IP from DHCP, nobody can print. The tech sets a DHCP reservation for it, updates the port on the print server, and clears the stuck queue by restarting the Print Spooler.",
+[]],
+
+["winsettings","Windows Settings and Control Panel","^Windows: |Control Panel|Settings >|Credential Manager|Internet Options|Programs and Features|Default apps|Power Options|Allow an app",
+["Most everyday options live in Settings: System (display, power), Network & internet, Apps (default apps, startup), Accounts, Time & language, Privacy & security and Windows Update. Control Panel still holds Programs and Features, Internet Options, Credential Manager, Mail, Power Options and the classic firewall and BitLocker pages.",
+"Show file extensions in File Explorer to spot fake documents like invoice.pdf.exe. Set the network profile to Private at the office and Public on hotel Wi-Fi; the profile controls discovery and firewall rules."],
+"A user's mapped drive keeps asking for a password after a password change. The tech opens Credential Manager, deletes the stale saved credential, and reconnects the drive.",
+[]],
+
+["netdev","Network devices, servers and internet types","connects different networks|frames to the right port|private\\b|subnet mask|CIDR|IPv6|fe80|\\bNAT\\b|translates private|network type|connects buildings|file server|stores and serves|Syslog|log messages|cable-TV|telephone lines|\\bDSL\\b|IP address conflict|default gateway|can't reach other networks|VLAN|splits one physical switch",
+["A switch forwards frames inside one network using MAC addresses; a router forwards packets between networks using IP addresses and is each PC's default gateway. VLANs split one switch into separate networks. NAT lets many private addresses share one public address.",
+"A /24 mask (255.255.255.0) leaves the last octet for hosts. IPv6 fe80:: addresses are link-local. Two devices with the same IP cause a conflict, usually a static IP inside the DHCP pool. Common servers: file (SMB), print, DNS, DHCP, mail, web, syslog (collects logs) and authentication.",
+"Internet links include cable (coax with a cable modem), DSL (phone lines), fiber, cellular, satellite and fixed wireless. Network sizes run PAN, LAN, MAN (a city or campus) and WAN."],
+"A new printer was given 192.168.1.120 by hand, inside the DHCP pool. A week later a laptop gets the same address and both drop off. The tech moves the printer to a DHCP reservation outside the pool.",
+["patch-panel"]],
+
+["attacks","Attacks and malware types","DDoS|floods a server|brute force|every possible password|dictionary|intercepts traffic|on-path|man-in-the-middle|SQL injection|database query|evil twin|fake access point|Rootkit|hides deep|Worm|spreads across|Keylogger|records keystrokes|Cryptominer|mine cryptocurrency|zero trust|never trust",
+["Network attacks: DoS and DDoS flood a target; on-path attackers sit between two parties; evil twins copy a trusted Wi-Fi name; brute force tries every password, a dictionary attack tries likely ones. Web attacks: SQL injection sends database commands through input fields; cross-site scripting injects scripts into pages.",
+"Malware types: viruses attach to files, worms spread on their own, Trojans pose as useful software, rootkits hide at the deepest level, keyloggers record typing, spyware watches activity, ransomware encrypts files, and cryptominers burn CPU to mine coins. Zero trust means verifying every request, never trusting by network location."],
+"Staff on hotel Wi-Fi see a second network with the hotel's name. One user joins it and a fake login page captures their password. It was an evil twin; MFA stopped the attacker using the password.",
+[]],
+
+["browser","Browser security","browser setting|tracking|padlock|site's certificate|browser extension|unknown extension|pop-up",
+["Check the padlock or site-information icon to see a site's certificate and who issued it. Only install extensions from trusted stores, and remove ones you don't recognize. Turn on tracking prevention and pop-up blocking. Clear cache and cookies when a site misbehaves.",
+"Private browsing doesn't keep history locally but doesn't hide you from the network or sites. Password managers built into browsers should be protected by the device sign-in."],
+"A user's browser opens shopping ads on every page. An extension called 'PDF Helper' was installed yesterday. Removing it and running a scan fixes it.",
+[]],
+
+["docs","Documentation, tickets and policies","document lists|asset|SLA|service-level|knowledge base|policy tells|\\bAUP\\b|license|ticket|Problem description",
+["Tickets record the user, device, a clear problem description, steps taken, resolution and time spent, so anyone can pick them up. A knowledge base stores fixes for reuse. An asset inventory tracks devices, licenses and owners.",
+"Policies set the rules: the AUP says how company systems may be used, an SLA sets response and resolution times, and NDAs protect confidential information. Licenses can be per user or seat, per device, concurrent, subscription or open source; follow their terms."],
+"A user reports the same VPN error three times in a month. The tech links the tickets, writes a knowledge base article with the fix, and the next tech solves it in five minutes.",
+[]],
+
+["remote","Remote access","remote access|Remote assistance|screen-sharing|graphical desktop|Remote Desktop Protocol|RMM|VNC",
+["RDP gives a full Windows desktop; SSH gives a secure command line; VNC shares a screen across platforms. Remote assistance tools let a tech see or control a user's screen with their permission. RMM tools manage many PCs at once. A VPN connects a remote device to the company network.",
+"Remote tools are a favorite of scammers and attackers. Use approved tools only, require MFA, log sessions, and never let a caller you didn't contact take control."],
+"A user gets a pop-up saying their PC is infected with a number to call. The 'support agent' asks them to install a remote tool. The user calls the real help desk instead, which confirms it's a scam.",
+[]],
+
+["wininstall","Installing and upgrading Windows","install type|in-place|deploys the same Windows image|image deployment|PXE|clean install|upgrade to Windows 11|can't upgrade",
+["An in-place upgrade keeps files, settings and apps. A clean install wipes the drive and starts fresh, which is best for a new or badly broken system. Image deployment copies a prepared image to many PCs, often by PXE network boot.",
+"Check requirements first: Windows 11 needs a supported 64-bit CPU, 4 GB RAM, 64 GB storage, UEFI with Secure Boot capability and TPM 2.0. Back up data and confirm drivers before upgrading."],
+"Fifty new laptops arrive. Instead of installing Windows on each, IT PXE-boots them and deploys the company image with apps and settings already in place.",
+[]],
+
+["filesys","File systems and partitions","File systems|FAT32|exFAT|XFS|MBR|GPT|partition style|file system can",
+["NTFS is Windows' file system with permissions and encryption. FAT32 works almost everywhere but can't hold a file over 4 GB; exFAT removes that limit for flash drives. ext4 and XFS are Linux, APFS is macOS, ReFS is resilient Windows storage.",
+"MBR supports 4 primary partitions and 2 TB disks with legacy BIOS. GPT supports huge disks and many partitions and is needed for UEFI boot."],
+"A user can't copy a 6 GB video to a new flash drive. It's FAT32. You back up its contents, reformat it as exFAT, and the copy works.",
+[]],
+
+
+
+
+["macos","macOS","macOS|FileVault|Time Machine",
+["Time Machine backs up to an external drive or network share. FileVault encrypts the startup disk. Keychain stores passwords and certificates. Gatekeeper limits which apps can run. Spotlight searches, and Mission Control manages windows and desktops."],
+"A designer's MacBook is stolen. Because FileVault was on, the data is unreadable. A new Mac is restored from last night's Time Machine backup.",
+[]],
 
 ["troubleshoot","The troubleshooting method","troubleshooting methodology|theory of (the )?cause|probable cause",
 ["CompTIA's six steps are a loop, not a checklist you run once. You gather facts (ask the user, check what changed, reproduce it, back up data before you touch anything), guess the most likely cause, and test that guess. If the test fails you go back and form a new theory, or escalate.",
@@ -597,7 +1047,7 @@ const TOPICS=[
 "A user says the printer is broken. You ask what changed: IT moved it to a new VLAN last night. Theory: the PC still points to the old IP. You print a config page, see the new address, update the port on the PC, print a test page from two other users' PCs, then note the change in the ticket.",
 ["svg:troubleshoot"]],
 
-["ram","Memory (RAM)","\\bDDR|SODIMM|\\bECC\\b|memory type|RAM seating|\\bRAM\\b",
+["ram","Memory (RAM)","\\bDDR|SODIMM|\\bECC\\b|memory type|RAM seating|\\bRAM\\b|memory feature|Dual-channel|memory tests",
 ["Desktop memory comes on DIMMs; laptops use shorter SODIMMs. DDR4 and DDR5 DIMMs both have 288 pins, but the notch sits in a different place so you can't fit the wrong one. Always match the generation the board supports.",
 "Install pairs in the slots the manual marks for dual-channel (often 2 and 4), which doubles bandwidth. ECC memory adds extra bits to detect and fix single-bit errors; it needs a CPU and board that support it, so it's normal in servers and rare in home PCs.",
 "Symptoms of bad or badly seated RAM: no POST with beep codes, random crashes or blue screens. Reseat first, test one stick at a time, then run a memory test."],
@@ -611,20 +1061,20 @@ const TOPICS=[
 "A small office has a 3-drive RAID 5 file server. One drive fails and the array keeps running in degraded mode. The tech replaces the drive and lets it rebuild overnight, then checks that last night's off-site backup also completed.",
 ["svg:raid"]],
 
-["storage","Drives and storage interfaces","NVMe|M\\.2|SATA|hard drive|clicking",
+["storage","Drives and storage interfaces","NVMe|M\\.2|SATA|hard drive|clicking|spinning platters|SMART|HDDs and SSDs",
 ["Hard drives have spinning platters and a moving head, so they make noise when they fail: clicking or grinding means a mechanical fault. Back up immediately and stop running heavy tools like chkdsk /r on it.",
 "SSDs have no moving parts. SATA SSDs are limited to about 6 Gbps by the SATA bus. M.2 is a slot shape that can carry either SATA or NVMe; NVMe uses PCIe lanes and is several times faster. A slot that only supports SATA won't run an NVMe drive, so check the board manual.",
 "SATA drives use a thin data cable and a separate wide power connector."],
 "A user's laptop has slowed to a crawl and clicks. SMART shows reallocated sectors. You image the drive to a new SSD right away, then swap it in.",
 ["m2-ssd","sata","hdd-open"]],
 
-["power","Power supplies","PSU|power supply|output voltages|\\+12|24-pin",
+["power","Power supplies","PSU|power supply|output voltages|\\+12|24-pin|power outage|\\bUPS\\b|connector powers|main board",
 ["An ATX power supply converts wall AC into +3.3 V, +5 V and +12 V DC. The 12 V rail does the heavy work for the CPU, GPU and drive motors. The motherboard takes a 24-pin main connector and a 4 or 8-pin CPU connector; graphics cards take 6 or 8-pin PCIe (or 12V-2x6) power.",
 "Size the PSU with headroom over the parts' combined draw. Modular supplies let you attach only the cables you need. A failing PSU shows as random reboots, no power at all, or a burning smell. Test with a PSU tester or multimeter rather than guessing."],
 "A gaming PC reboots whenever a game starts. The new graphics card needs 300 W and the old PSU is 450 W. A 750 W unit fixes it.",
 ["psu","atx-24","multimeter"]],
 
-["cooling","Overheating and cooling","overheat|shuts off|shut off|powers off|gaming|thermal paste|under load",
+["cooling","Overheating and cooling","overheat|shuts off|shut off|powers off|gaming|thermal paste|under load|runs hot|clogged|pump, radiator|full speed|loud fan",
 ["Heat-related problems appear after the PC has been running a while or under load: sudden shutdowns, throttling and fan noise. The fix is airflow. Clean dust from heatsinks and filters, check every fan spins, and route cables away from airflow.",
 "When you reinstall a CPU cooler, clean off the old thermal paste and apply a small fresh amount. Paste fills microscopic gaps between the CPU lid and the heatsink; too little or dried-out paste lets the CPU overheat."],
 "A desktop shuts off 10 minutes into every game. The CPU temperature in UEFI climbs past 95 °C. The heatsink fins are packed with dust. After cleaning and new paste it stays below 75 °C.",
@@ -642,7 +1092,7 @@ const TOPICS=[
 "After a technician replaces a motherboard, the laptop asks for a BitLocker recovery key because the TPM changed. The key was saved to the company's Entra ID, so the help desk reads it to the user.",
 ["tpm"]],
 
-["board","Motherboards and POST","capacitor|motherboard|beep|no display|POST",
+["board","Motherboards and POST","capacitor|motherboard|beep|no display|POST|expansion slot|form factor|CMOS|wrong time",
 ["When a PC powers on it runs POST, a self-test of CPU, memory and video. If something fails before video works, the board reports it with beep codes or LEDs. Look the pattern up in the board's manual.",
 "Swollen or leaking capacitors (domed or crusted tops) cause random reboots and instability. They mean the board is failing and should be replaced, not repaired in the field."],
 "An office PC reboots randomly several times a day. You open it and see three capacitors with bulging tops near the CPU. You back up the user's data and replace the motherboard.",
@@ -654,20 +1104,20 @@ const TOPICS=[
 "A new desk drop doesn't work. You tone the wall jack to find its patch-panel port, then a cable tester shows pair 3-6 open. You re-punch the jack and it passes.",
 ["toner-probe","punchdown","crimper","cable-tester"]],
 
-["laser","Laser printers","laser|fuser|toner|drum|ghost|streak|separation pad|sheets at once|pulls several",
+["laser","Laser printers","laser|fuser|toner|drum|ghost|streak|separation pad|sheets at once|pulls several|jamming|garbled",
 ["A laser printer paints an image with static electricity. The drum is charged, a laser discharges the spots that will hold toner (exposing), toner sticks to those spots (developing), the image is pulled onto the paper (transferring), heat and pressure melt it in (fusing), and the drum is cleaned for the next page.",
 "Match the symptom to the step: toner that rubs off means the fuser. Repeating marks or ghost images point to the drum or cleaning. Blank vertical streaks point to the toner or drum. Several sheets feeding at once means a worn separation pad or pickup roller.",
 "Let the fuser cool before touching it; it runs at about 200 °C."],
 "Every page from the second-floor printer smears when you rub it. You check the maintenance counter: the fuser is past its rated life. You order a fuser kit, swap it once the printer has cooled, and reset the counter.",
 ["svg:laser","toner"]],
 
-["printers","Thermal, inkjet and impact printers","thermal printer|impact printer|receipts|dot matrix|inkjet",
+["printers","Thermal, inkjet and impact printers","thermal printer|impact printer|receipts|dot matrix|inkjet|multipart|scanner|digitizes paper",
 ["Thermal printers heat special paper, so receipts fade with heat and light. Faint print means a dirty or failing heating element or the wrong paper.",
 "Inkjets spray ink and suffer from clogged nozzles; run the cleaning cycle. Impact (dot matrix) printers strike a ribbon, which is why they're still used for multipart carbon forms."],
 "A warehouse's shipping labels come out with a blank stripe. You clean the thermal head with an alcohol pad and the stripe goes away.",
 []],
 
-["display","Displays","panel types|Mini-LED|OLED|backlight|LCD|dark but",
+["display","Displays","panel types|Mini-LED|OLED|backlight|LCD|dark but|projector|No signal|flickers|distorted|wrong size|display resolution",
 ["LCD panels need a backlight. TN panels are fastest but have poor viewing angles; IPS has the best color and angles; VA has strong contrast. Mini-LED is a backlight made of thousands of tiny LEDs in dimming zones, still behind an LCD. OLED pixels make their own light, so blacks are truly black.",
 "A laptop screen that's dark but shows a faint image under a flashlight has a failed backlight (or its power), not a failed GPU. If an external monitor works, the GPU is fine."],
 "A laptop screen goes black but the login sound plays. With a flashlight you can see the desktop. An external monitor works, so you order a new display assembly.",
@@ -680,18 +1130,19 @@ const TOPICS=[
 "A user's new monitor shows no signal from the laptop's USB-C port. The port only supports data. You move the cable to the port marked with the DisplayPort or Thunderbolt icon and it works.",
 ["usb-c","video-ports"]],
 
-["mobile","Mobile devices and laptops","NFC|Bluetooth|hotspot|tether|MDM|digitizer|docking|antenna|Taps register|pay at a register|pairs headphones",
+["mobilesw","Mobile app problems","app keeps crashing|battery drains|app stopped|Mobile app|rotate|storage is|failed unlocks|erases a phone",
+["Work from least to most drastic: force close, restart, clear the app's cache, update the app, reinstall it, update the OS, and only then consider a factory reset.",
+"Battery settings show which apps use the most power. An app that drains the battery right after install should be restricted or removed."],
+"After a phone OS update, the company's timesheet app won't open. The app store has an update released the same day. Installing it fixes the problem.",
+[]],
+
+["mobile","Mobile devices and laptops","NFC|Bluetooth|hotspot|tether|MDM|digitizer|docking|antenna|Taps register|pay at a register|pairs headphones|phone|tablet|SIM\\b|cellular|\\b5G\\b|mobile data|charging port|charges only|laptop's keyboard|coffee spill",
 ["NFC works within about 4 cm and handles tap-to-pay. Bluetooth reaches roughly 10 m and pairs headsets and keyboards. A hotspot shares cellular data over Wi-Fi with several devices; tethering usually shares with one over USB or Bluetooth.",
 "Laptop Wi-Fi antennas run through the hinge into the screen bezel, so weak Wi-Fi after screen work usually means a loose or pinched antenna lead. The digitizer is the touch layer; bad calibration or damage makes taps land in the wrong place.",
 "Companies use MDM to enforce passcodes and encryption, push apps and settings, and remotely lock or wipe lost devices."],
 "A sales rep's phone is lost at an airport. The help desk uses MDM to lock it, show a return message, and wipe it the next day when it isn't found.",
 []],
 
-["mobilesw","Mobile app problems","app keeps crashing|battery drains|app stopped|Mobile app",
-["Work from least to most drastic: force close, restart, clear the app's cache, update the app, reinstall it, update the OS, and only then consider a factory reset.",
-"Battery settings show which apps use the most power. An app that drains the battery right after install should be restricted or removed."],
-"After a phone OS update, the company's timesheet app won't open. The app store has an update released the same day. Installing it fixes the problem.",
-[]],
 
 ["battery","Batteries","battery|bulging|swollen",
 ["Lithium-ion batteries can swell as they age or get damaged. A bulging battery can lift a trackpad or push a phone's screen up. Stop using and charging the device, don't puncture or press the battery, and replace it.",
@@ -699,7 +1150,7 @@ const TOPICS=[
 "A user says their laptop's trackpad clicks by itself. The case is slightly bowed. You power it off, remove the swollen battery, put it in a fireproof bag and send it for recycling.",
 ["battery"]],
 
-["wirelesssec","Wireless security","WPA|TKIP|\\bSAE\\b|\\bWEP\\b|legacy encryption",
+["wirelesssec","Wireless security","WPA|TKIP|\\bSAE\\b|\\bWEP\\b|legacy encryption|AAA for Wi-Fi|WPA3-Enterprise",
 ["WEP and TKIP (original WPA) are broken and should be retired. WPA2 uses AES-CCMP with a pre-shared key or 802.1X. WPA3 replaces the pre-shared key handshake with SAE, which resists offline password guessing.",
 "In offices, WPA2/WPA3-Enterprise with RADIUS gives each user their own credentials."],
 "An audit finds an old access point still offering TKIP. It's replaced with one that supports WPA3, and the guest network is moved to its own VLAN.",
@@ -718,53 +1169,7 @@ const TOPICS=[
 "Ten users on one floor suddenly can't browse. Their PCs show 169.254 addresses. The DHCP server's scope is full. You shorten the lease time and extend the scope, then run ipconfig /renew.",
 ["svg:dora"]],
 
-["dns","DNS","DNS|\\bMX\\b|CNAME|DNS record|record points|by IP but|by name|8\\.8\\.8\\.8",
-["DNS turns names into addresses. A records map to IPv4, AAAA to IPv6, CNAME is an alias, MX names mail servers, and TXT holds text such as SPF, DKIM and DMARC for email security.",
-"If you can reach an IP address but not a name, DNS is the problem. Check the DNS servers in ipconfig /all, flush the cache with ipconfig /flushdns, and test with nslookup."],
-"Users can ping 8.8.8.8 but no website loads. ipconfig shows DNS pointing to an old server that was retired last night. You fix the DHCP option and renew leases.",
-[]],
 
-["tcpudp","TCP, UDP and ports","TCP|UDP|connectionless|port does|port carries|RDP",
-["TCP sets up a connection with a three-way handshake and guarantees delivery in order, so it's used for web, email, file transfer and remote access. UDP just sends, with no handshake or retry, which suits DNS queries, DHCP, streaming and voice.",
-"Each service listens on a port. Memorize the common ones: SSH 22, SMTP 25, DNS 53, HTTP 80, HTTPS 443, SMB 445, RDP 3389. A firewall rule usually opens a port and protocol pair."],
-"A user can't Remote Desktop into their office PC from home over the VPN. The PC's firewall profile switched to Public. Allowing TCP 3389 on the domain profile fixes it.",
-[]],
-
-["cabling","Cabling","Cat 5e|Cat 6|cable categories|fiber|T568|PoE|Copper",
-["Cat 5e carries 1 Gbps to 100 m. Cat 6 carries 10 Gbps up to about 55 m, and Cat 6a carries 10 Gbps the full 100 m. Fiber goes much farther: single-mode (laser, kilometers) or multimode (shorter runs in buildings), with LC and SC connectors.",
-"RJ45 plugs are wired to T568A or T568B. Use the same standard on both ends for a straight-through cable. PoE sends power over the same cable to phones, cameras and access points: 15.4 W (af), 30 W (at), up to 60-90 W (bt)."],
-"A new ceiling camera won't power up. The switch port is PoE (af, 15.4 W) and the camera needs PoE+ (30 W). Moving it to a PoE+ port fixes it.",
-["rj45","fiber","svg:t568"]],
-
-
-["switches","Switches and patch panels","switch|patch panel",
-["Unmanaged switches just forward frames. Managed switches add VLANs, port security, PoE budgets and monitoring. Cables from desks land on a patch panel, and short patch cords connect the panel to switch ports, so moves only need a cord change."],
-"A user moves desks. Instead of re-running cable, you move their patch cord at the panel to a switch port in the right VLAN.",
-["patch-panel"]],
-
-["virt","Virtualization","hypervisor|VirtualBox|Container|VDI|thin client|VM\\b",
-["A Type 1 hypervisor (ESXi, Hyper-V, Proxmox) runs directly on server hardware. A Type 2 (VirtualBox, VMware Workstation) runs as an app on a normal OS, which suits labs and testing. VMs need CPU virtualization support enabled in UEFI.",
-"Containers share the host's kernel and package only the app and its libraries, so they start fast and use less memory than VMs. VDI runs user desktops as VMs in a data center and streams them to thin clients."],
-"A help desk tech needs to test a Windows update safely. They create a VirtualBox VM, take a snapshot, install the update, and roll back to the snapshot when it breaks an app.",
-[]],
-
-["cloud","Cloud computing","IaaS|PaaS|SaaS|elasticity|cloud|metered|Measured service",
-["IaaS rents servers, storage and networks; you manage the OS. PaaS gives you a managed platform to run code. SaaS is finished software such as Microsoft 365. Deployment can be public, private, hybrid or community (shared by groups with common needs).",
-"Cloud traits: rapid elasticity (scale up and down automatically), metered utilization (pay for what you use), shared resources (multitenancy), and high availability across zones."],
-"An online store scales from 4 to 20 web servers automatically on Black Friday, then back to 4. It pays only for the extra hours used.",
-[]],
-
-["winrepair","Windows repair","sfc|DISM|chkdsk|WinRE|Recovery|blue screen|won't start|boot device|Missing OS|Safe Mode",
-["Start with the least drastic fix. Safe Mode loads minimal drivers, so you can roll back a bad driver or remove an update. From the Windows Recovery Environment you get Startup Repair, System Restore, Uninstall updates, a Command Prompt and Reset this PC.",
-"For damaged system files run DISM /Online /Cleanup-Image /RestoreHealth first, which repairs the image sfc uses, then sfc /scannow. chkdsk /f fixes file system errors and /r also scans for bad sectors."],
-"After a graphics driver update, a PC blue screens at login. You boot to Safe Mode, roll back the driver in Device Manager, and pause driver updates until the vendor fixes it.",
-[]],
-
-["wintools","Windows tools and consoles","msc|gpupdate|gpresult|robocopy|Event Viewer|service fails|network commands",
-["Consoles: devmgmt.msc (Device Manager), diskmgmt.msc (Disk Management), services.msc, eventvwr.msc (Event Viewer), taskschd.msc, lusrmgr.msc, perfmon.msc and gpedit.msc.",
-"gpupdate /force reapplies Group Policy; gpresult /r shows what applied. robocopy copies folders reliably with retries. Event Viewer's System and Application logs are the first stop for service failures and crashes."],
-"A backup service won't start after a reboot. Event Viewer shows a logon failure for its service account, whose password expired. You update the password in services.msc and start it.",
-[]],
 
 
 ["linux","Linux command line","Linux|\\bapt\\b|\\bdnf\\b|sudo|chmod|chown|grep|Ubuntu|Red Hat|root privileges",
@@ -779,38 +1184,79 @@ const TOPICS=[
 "A manager has Full Control on a folder but can't save over the network. The share only grants Read. Changing the share to Change fixes it.",
 []],
 
-["filesys","File systems and partitions","File systems|FAT32|NTFS|exFAT|XFS|MBR|GPT|partition style",
-["NTFS is Windows' file system with permissions and encryption. FAT32 works almost everywhere but can't hold a file over 4 GB; exFAT removes that limit for flash drives. ext4 and XFS are Linux, APFS is macOS, ReFS is resilient Windows storage.",
-"MBR supports 4 primary partitions and 2 TB disks with legacy BIOS. GPT supports huge disks and many partitions and is needed for UEFI boot."],
-"A user can't copy a 6 GB video to a new flash drive. It's FAT32. You back up its contents, reformat it as exFAT, and the copy works.",
+
+["dns","DNS","DNS|\\bMX\\b|CNAME|DNS record|record points|by IP but|by name|8\\.8\\.8\\.8",
+["DNS turns names into addresses. A records map to IPv4, AAAA to IPv6, CNAME is an alias, MX names mail servers, and TXT holds text such as SPF, DKIM and DMARC for email security.",
+"If you can reach an IP address but not a name, DNS is the problem. Check the DNS servers in ipconfig /all, flush the cache with ipconfig /flushdns, and test with nslookup."],
+"Users can ping 8.8.8.8 but no website loads. ipconfig shows DNS pointing to an old server that was retired last night. You fix the DHCP option and renew leases.",
+[]],
+
+["tcpudp","TCP, UDP and ports","TCP|UDP|connectionless|port does|port carries|RDP|Telnet",
+["TCP sets up a connection with a three-way handshake and guarantees delivery in order, so it's used for web, email, file transfer and remote access. UDP just sends, with no handshake or retry, which suits DNS queries, DHCP, streaming and voice.",
+"Each service listens on a port. Memorize the common ones: SSH 22, SMTP 25, DNS 53, HTTP 80, HTTPS 443, SMB 445, RDP 3389. A firewall rule usually opens a port and protocol pair."],
+"A user can't Remote Desktop into their office PC from home over the VPN. The PC's firewall profile switched to Public. Allowing TCP 3389 on the domain profile fixes it.",
+[]],
+
+["cabling","Cabling","Cat 5e|Cat 6|cable categories|fiber|T568|PoE|Copper|100 Mbps|gigabit",
+["Cat 5e carries 1 Gbps to 100 m. Cat 6 carries 10 Gbps up to about 55 m, and Cat 6a carries 10 Gbps the full 100 m. Fiber goes much farther: single-mode (laser, kilometers) or multimode (shorter runs in buildings), with LC and SC connectors.",
+"RJ45 plugs are wired to T568A or T568B. Use the same standard on both ends for a straight-through cable. PoE sends power over the same cable to phones, cameras and access points: 15.4 W (af), 30 W (at), up to 60-90 W (bt)."],
+"A new ceiling camera won't power up. The switch port is PoE (af, 15.4 W) and the camera needs PoE+ (30 W). Moving it to a PoE+ port fixes it.",
+["rj45","fiber","svg:t568"]],
+
+
+["switches","Switches and patch panels","switch|patch panel",
+["Unmanaged switches just forward frames. Managed switches add VLANs, port security, PoE budgets and monitoring. Cables from desks land on a patch panel, and short patch cords connect the panel to switch ports, so moves only need a cord change."],
+"A user moves desks. Instead of re-running cable, you move their patch cord at the panel to a switch port in the right VLAN.",
+["patch-panel"]],
+
+["virt","Virtualization","hypervisor|VirtualBox|Container|VDI|thin client|VM\\b|virtual machines",
+["A Type 1 hypervisor (ESXi, Hyper-V, Proxmox) runs directly on server hardware. A Type 2 (VirtualBox, VMware Workstation) runs as an app on a normal OS, which suits labs and testing. VMs need CPU virtualization support enabled in UEFI.",
+"Containers share the host's kernel and package only the app and its libraries, so they start fast and use less memory than VMs. VDI runs user desktops as VMs in a data center and streams them to thin clients."],
+"A help desk tech needs to test a Windows update safely. They create a VirtualBox VM, take a snapshot, install the update, and roll back to the snapshot when it breaks an app.",
+[]],
+
+["cloud","Cloud computing","IaaS|PaaS|SaaS|elasticity|cloud|metered|Measured service",
+["IaaS rents servers, storage and networks; you manage the OS. PaaS gives you a managed platform to run code. SaaS is finished software such as Microsoft 365. Deployment can be public, private, hybrid or community (shared by groups with common needs).",
+"Cloud traits: rapid elasticity (scale up and down automatically), metered utilization (pay for what you use), shared resources (multitenancy), and high availability across zones."],
+"An online store scales from 4 to 20 web servers automatically on Black Friday, then back to 4. It pays only for the extra hours used.",
+[]],
+
+["winrepair","Windows repair","sfc|DISM|chkdsk|WinRE|Recovery|blue screen|won't start|boot device|Missing OS|Safe Mode|profile|missing DLL|restores system files|Windows Update keeps failing|bootable|after last night|roll back the app",
+["Start with the least drastic fix. Safe Mode loads minimal drivers, so you can roll back a bad driver or remove an update. From the Windows Recovery Environment you get Startup Repair, System Restore, Uninstall updates, a Command Prompt and Reset this PC.",
+"For damaged system files run DISM /Online /Cleanup-Image /RestoreHealth first, which repairs the image sfc uses, then sfc /scannow. chkdsk /f fixes file system errors and /r also scans for bad sectors."],
+"After a graphics driver update, a PC blue screens at login. You boot to Safe Mode, roll back the driver in Device Manager, and pause driver updates until the vendor fixes it.",
 []],
 
 
-["macos","macOS","macOS|FileVault|Time Machine",
-["Time Machine backs up to an external drive or network share. FileVault encrypts the startup disk. Keychain stores passwords and certificates. Gatekeeper limits which apps can run. Spotlight searches, and Mission Control manages windows and desktops."],
-"A designer's MacBook is stolen. Because FileVault was on, the data is unreadable. A new Mac is restored from last night's Time Machine backup.",
+["wintools","Windows tools and consoles","msc|gpupdate|gpresult|robocopy|Event Viewer|service fails|network commands|Task Manager|registry|netstat|maps a network drive|restarts Windows|missing drivers|startup apps|freezes|low memory|explorer\\.exe|black screen with a cursor|100% CPU",
+["Consoles: devmgmt.msc (Device Manager), diskmgmt.msc (Disk Management), services.msc, eventvwr.msc (Event Viewer), taskschd.msc, lusrmgr.msc, perfmon.msc and gpedit.msc.",
+"gpupdate /force reapplies Group Policy; gpresult /r shows what applied. robocopy copies folders reliably with retries. Event Viewer's System and Application logs are the first stop for service failures and crashes."],
+"A backup service won't start after a reboot. Event Viewer shows a logon failure for its service account, whose password expired. You update the password in services.msc and start it.",
 []],
 
-["malware","Malware","Malware removal|malware|redirect|Ransomware|pop-ups|scareware|hijacker|Zero-day",
+
+
+
+["malware","Malware","Malware removal|malware|redirect|Ransomware|pop-ups|scareware|hijacker|Zero-day|renamed with strange extensions",
 ["Symptoms: browser redirects, new toolbars, pop-ups, fake security alerts, slowness, and files renamed or encrypted. Follow the order: verify symptoms, quarantine (disconnect), disable System Restore in Windows Home, remediate (update tools, scan in Safe Mode or WinPE, reimage if needed), schedule scans and updates, re-enable System Restore and make a restore point, then educate the user.",
 "Ransomware encrypts files and demands payment; tested offline backups are the real defense. A zero-day exploits a flaw with no patch yet. Scareware pop-ups that tell you to call a number are scams."],
 "A user's browser opens casino ads on every search. You unplug the network cable, disable System Restore, boot to Safe Mode, update and run the scanner, remove a malicious extension, then show the user how the fake 'PDF viewer' got in.",
 []],
 
-["social","Social engineering","Phishing|phishing|smishing|vishing|whaling|Tailgating|shoulder|fake text|badge door|follows an employee",
+["social","Social engineering","Phishing|phishing|smishing|vishing|whaling|Tailgating|shoulder|fake text|badge door|follows an employee|bollards|vehicles|vestibule",
 ["Phishing is fake email, smishing is by text, vishing is by voice call, and whaling targets executives. They create urgency to make people click or share information.",
 "Physical attacks include tailgating (following someone through a secure door), shoulder surfing and dumpster diving. Defenses are training, badge rules, privacy screens and shredding."],
 "A text claims to be the bank and asks the user to 'verify' their card. The user reports it instead of tapping, and IT warns other staff about the same message.",
 []],
 
-["auth","Authentication and access","MFA|multifactor|fingerprint|RADIUS|TACACS|Kerberos|Active Directory|Least privilege",
+["auth","Authentication and access","MFA|multifactor|fingerprint|RADIUS|TACACS|Kerberos|Active Directory|Least privilege|account type|daily work|User Account Control|prompts before apps|Windows Hello",
 ["MFA combines different factor types: something you know, have and are. A password plus a PIN is still one factor type. Least privilege gives people only the access their job needs.",
 "Kerberos issues tickets after one sign-in and is how Active Directory authenticates. RADIUS (UDP) handles network access such as Wi-Fi and VPN. TACACS+ (TCP, full encryption) is used for administering network devices."],
 "After a phishing scare, the company turns on MFA with an authenticator app. A stolen password alone no longer gets anyone into email.",
 []],
 
 
-["destroy","Data destruction","destruction|destroys data|degauss",
+["destroy","Data destruction","destruction|destroys data|degauss|securely wipes|secure erase",
 ["Formatting or deleting partitions leaves data recoverable. Degaussing only works on magnetic media. For SSDs and phones use the manufacturer's secure erase, or physically shred them.",
 "When a vendor destroys drives, get a certificate of destruction for your records."],
 "A company retires 40 laptops with SSDs. Each is secure-erased, then the drives are shredded by a vendor that issues a certificate listing every serial number.",
@@ -841,7 +1287,7 @@ const TOPICS=[
 "A tech asks a chatbot for a PowerShell command and gets one with a parameter that doesn't exist. They check Microsoft's documentation and find the correct one.",
 []],
 
-["comms","Professional communication","customer|communication|angry",
+["comms","Professional communication","customer|communication|angry|explaining a fix|jargon|non-technical|personal call",
 ["Be on time, listen without interrupting, and restate the problem to confirm you understand. Avoid jargon, stay off your phone, don't argue or blame, set clear expectations, and follow up when you said you would."],
 "An executive is angry that their laptop failed again. The tech listens, repeats back what happened, explains the plan in plain terms, gives a time, and calls back when the replacement is ready.",
 []],
@@ -852,7 +1298,7 @@ const TOPICS=[
 "A tech writes a PowerShell script to map the new department share at login and pushes it with Group Policy to one test group first.",
 []],
 
-["privacy","Regulated data and evidence","PII|PHI|GDPR|PCI|Chain of custody",
+["privacy","Regulated data and evidence","\\bPII\\b|\\bPHI\\b|GDPR|PCI DSS|Chain of custody",
 ["PII is personal information, PHI is health information, PCI DSS covers card payments, and GDPR is the EU privacy law. Each limits who can see and store data.",
 "If you find illegal content or evidence, stop, preserve it, and report it. Chain of custody records everyone who handled the evidence."],
 "While fixing a laptop, a tech sees what looks like stolen card numbers. They stop, don't copy anything, and report it to their manager, who starts a chain-of-custody log.",
@@ -1048,7 +1494,7 @@ const CID={};C.forEach((c,i)=>{CID[c[1]]=i});
 function clean(raw){
   const o=isObj(raw)?{...raw}:{};
   if(o.v===2)for(const f of ["box","due","notes"])if(isObj(o[f])){const m={};for(const k in o[f])if(k in CID)m[CID[k]]=o[f][k];o[f]=m}
-  const S={box:{},due:{},notes:{},days:[],nw:{d:"",n:0},qs:{},exam:"all",depth:"quick",cases:{}};
+  const S={box:{},due:{},notes:{},days:[],nw:{d:"",n:0},qs:{},exam:"all",depth:"quick",cases:{},qh:{},labs:{},ex:null,xr:null,xh:[]};
   if(isObj(o.box))for(const k in o.box){const v=o.box[k];if(+k>=0&&+k<C.length&&Number.isInteger(v)&&v>=0&&v<=5)S.box[k]=v}
   if(isObj(o.due))for(const k in o.due){if(+k>=0&&+k<C.length&&isDate(o.due[k]))S.due[k]=o.due[k]}
   for(const k in S.box)if(!S.due[k])S.due[k]=today();
@@ -1058,6 +1504,12 @@ function clean(raw){
   if(isObj(o.qs))for(const k in o.qs){const v=o.qs[k];if(D[k]&&Array.isArray(v)&&v.length===2&&v.every(Number.isInteger))S.qs[k]=v}
   if(["all","c1","c2"].includes(o.exam))S.exam=o.exam;
   if(o.depth==="deep")S.depth="deep";
+  if(isObj(o.qh))for(const k in o.qh){const v=o.qh[k];if(Array.isArray(v)&&v.length===2&&v.every(Number.isInteger))S.qh[k]=v}
+  if(isObj(o.labs))for(const k in o.labs){const v=o.labs[k];if(typeof v==="number"&&v>=0&&v<=1&&LABS.some(l=>l.id===k))S.labs[k]=v}
+  if(Array.isArray(o.xh))S.xh=o.xh.filter(h=>isObj(h)&&isDate(h.d)&&(h.c==="c1"||h.c==="c2")&&Number.isFinite(h.s)&&Number.isFinite(h.p)).slice(-20);
+  const okItems=it=>Array.isArray(it)&&it.length>0&&it.every(x=>isObj(x)&&((x.k==="q"&&Number.isInteger(x.i)&&x.i>=0&&x.i<Q.length&&Array.isArray(x.o)&&x.o.length===4)||(x.k==="lab"&&LABS.some(l=>l.id===x.id)&&isObj(x.st)&&Array.isArray(x.st.o))));
+  if(isObj(o.ex)&&(o.ex.core==="c1"||o.ex.core==="c2")&&okItems(o.ex.items)&&Number.isFinite(o.ex.t0)&&Number.isFinite(o.ex.dur))S.ex={core:o.ex.core,items:o.ex.items,ans:isObj(o.ex.ans)?o.ex.ans:{},fl:isObj(o.ex.fl)?o.ex.fl:{},t0:o.ex.t0,dur:o.ex.dur,idx:Number.isInteger(o.ex.idx)?Math.min(Math.max(o.ex.idx,0),o.ex.items.length-1):0};
+  if(isObj(o.xr)&&(o.xr.core==="c1"||o.xr.core==="c2")&&okItems(o.xr.items)&&Number.isFinite(o.xr.score)&&isObj(o.xr.dm))S.xr=o.xr;
   if(isObj(o.cases))for(const k in o.cases)if(o.cases[k]===true&&CASES.some(c=>c.id===k))S.cases[k]=true;
   return S;
 }
@@ -1069,9 +1521,9 @@ const save=()=>{try{localStorage.setItem(KEY,toDisk());saveOk=true}catch(e){save
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const say=t=>{$("live").textContent="";setTimeout(()=>{$("live").textContent=t},30)};
-const inExam=d=>S.exam==="all"||d.startsWith(S.exam);
+const inExam=d=>d==="xac"||S.exam==="all"||d.startsWith(S.exam);
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const markDay=()=>{const t=today();if(!S.days.includes(t)){S.days.push(t);if(S.days.length>400)S.days=S.days.slice(-400)}};
+const markDay=()=>{const t=today();if(!S.days.includes(t)){S.days.push(t);if(S.days.length>400)S.days=S.days.slice(-400)}try{window.AplusApp?.markStudied(t)}catch(e){}};
 let dom="all",deck=[],ci=0,flipped=false,typed="",ahead=false,busy=false,ftimer=0;
 
 /* ---------- in-depth content ---------- */
@@ -1088,7 +1540,7 @@ function deepWrap(inner){if(!inner)return "";return S.depth==="deep"?`<section c
 document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"){const f=t.closest(".ph");if(f)f.remove()}},true);
 
 /* ---------- flashcards ---------- */
-const pool=()=>C.map((c,i)=>i).filter(i=>inExam(C[i][0])&&(dom==="all"||C[i][0]===dom));
+const pool=()=>C.map((c,i)=>i).filter(i=>{const d=C[i][0];if(dom==="weak")return d!=="xac"&&inExam(d)&&S.due[i]&&(S.box[i]||0)===0;if(dom==="all")return d!=="xac"&&inExam(d);return d===dom});
 function counts(){
   const t=today(),p=pool();
   const left=Math.max(0,NEWMAX-(S.nw.d===t?S.nw.n:0));
@@ -1099,7 +1551,8 @@ function drawStat(){const c=counts(),s=streak();$("cStat").innerHTML=`<b>${c.due
 function drawChips(){
   const ks=Object.keys(D).filter(inExam);
   if(dom!=="all"&&!ks.includes(dom))dom="all";
-  $("dsel").innerHTML=`<option value="all">All domains</option>`+ks.map(k=>`<option value="${k}"${dom===k?" selected":""}>${S.exam==="all"?D[k][0]+" · ":""}${esc(D[k][1])} (${D[k][2]}%)</option>`).join("");
+  if(dom!=="all"&&dom!=="weak"&&dom!=="xac"&&!ks.includes(dom))dom="all";
+  $("dsel").innerHTML=`<option value="all"${dom==="all"?" selected":""}>All domains</option><option value="weak"${dom==="weak"?" selected":""}>Weak cards (missed last time)</option>`+ks.filter(k=>k!=="xac").map(k=>`<option value="${k}"${dom===k?" selected":""}>${S.exam==="all"?D[k][0]+" · ":""}${esc(D[k][1])} (${D[k][2]}%)</option>`).join("")+`<option value="xac"${dom==="xac"?" selected":""}>Acronyms (${ACR.length})</option>`;
 }
 function buildDeck(isAhead){
   clearTimeout(ftimer);busy=false;$("face").classList.remove("fade");
@@ -1155,8 +1608,8 @@ $("cBtns").addEventListener("click",e=>{const k=e.target.closest("[data-k]")?.da
 
 /* ---------- quiz ---------- */
 let qset=[],qi=0,qok=0,picked=null,qres={},qlen=10;
-function pickQs(n){
-  const ks=Object.keys(D).filter(inExam),tot=ks.reduce((s,k)=>s+D[k][2],0);
+function pickQs(n,f){
+  const ks=Object.keys(D).filter(k=>k!=="xac"&&(f?f(k):inExam(k))),tot=ks.reduce((s,k)=>s+D[k][2],0);
   const by={};ks.forEach(k=>by[k]=shuf(Q.map((q,i)=>i).filter(i=>Q[i][0]===k)));
   const qu=ks.map(k=>{const x=D[k][2]/tot*n;return {k,x,n:Math.floor(x)}});
   let rem=n-qu.reduce((s,q)=>s+q.n,0);
@@ -1165,7 +1618,7 @@ function pickQs(n){
   const rest=shuf(ks.flatMap(k=>by[k]));while(out.length<n&&rest.length)out.push(rest.pop());
   return shuf(out).map(i=>({i,o:shuf(Q[i][2].map((x,j)=>j))}));
 }
-function startQuiz(n){if(n)qlen=n;qset=pickQs(qlen);qi=0;qok=0;picked=null;qres={};drawQ()}
+function startQuiz(n){if(n)qlen=n;qset=qmode==="weak"?weakSet(qlen):qmode==="photo"?photoSet(Math.min(qlen,Object.keys(PLAB).filter(k=>PHOTOS[k]).length)):pickQs(qlen).map(x=>({k:"q",...x}));qi=0;qok=0;picked=null;qres={};drawQ()}
 const quizLive=()=>qi>0&&qi<qset.length||(qi===0&&picked!==null);
 function drawQ(focus){
   const B=$("qBody");
@@ -1173,17 +1626,26 @@ function drawQ(focus){
     $("qDom").textContent="Results";$("qPos").textContent="";
     const pct=Math.round(qok/qset.length*100);
     B.innerHTML=`<div class="res">${qok}/${qset.length}</div><p style="margin:6px 0 0;color:var(--mut)">${pct}% correct. Real exams are scaled: 675 (Core 1) and 700 (Core 2) out of 900 to pass, so a percentage here is only a rough guide.</p><div class="bars">${Object.entries(qres).map(([k,v])=>`<div class="bar"><div>${esc(D[k][0]+" · "+D[k][1])}<div class="t"><span style="width:${v[0]/v[1]*100}%"></span></div></div><div class="n">${v[0]}/${v[1]}</div></div>`).join("")}</div>`;
-    $("qScore").textContent="";$("qBtns").innerHTML='<button class="btn" data-k="new25">25 questions</button><button class="btn pri" data-k="new10">New 10-question quiz</button>';
+    $("qScore").textContent="";$("qBtns").innerHTML=`<button class="btn" data-k="new25">25 questions</button><button class="btn pri" data-k="new10">New ${qmode==="weak"?"weak-spot ":qmode==="photo"?"photo ":""}round</button>`;
     if(focus){B.focus({preventScroll:true});say(`Quiz finished. ${qok} of ${qset.length} correct.`)}return;
+  }
+  if(qset[qi].k==="p"){const it=qset[qi],P0=PHOTOS[it.id];
+    $("qDom").textContent="Photo ID";$("qPos").textContent=`Photo ${qi+1} of ${qset.length}`;$("qScore").textContent=`Score ${qok}`;
+    B.innerHTML=`<div class="qq">What is shown in this photo?</div>${P0?`<figure class="ph pid"><img src="${esc(P0.file)}" alt="Photo to identify" width="${+P0.w||4}" height="${+P0.h||3}">${picked!==null?`<figcaption>${esc(P0.cap)}<span class="cr">Photo: ${esc(P0.artist||"Wikimedia Commons")} · <a href="${esc(P0.page)}" target="_blank" rel="noopener">${esc(P0.license)}</a></span></figcaption>`:""}</figure>`:""}<div class="qopts">${it.o.map((id,pos)=>{let cl="";if(picked!==null){if(id===it.id)cl="right";else if(id===picked)cl="wrong"}return `<button class="qo ${cl}" data-o="${id}" ${picked!==null?"disabled":""}><b>${"ABCD"[pos]}</b><span>${esc(PLAB[id])}</span></button>`}).join("")}</div>${picked!==null?`<div class="exp"><b>${picked===it.id?"Correct.":"Not quite. It's "+esc(PLAB[it.id])+"."}</b></div>`:""}`;
+    $("qBtns").innerHTML=picked!==null?`<button class="btn pri" data-k="next">${qi+1<qset.length?"Next photo":"See results"}</button>`:"";
+    if(focus){if(picked!==null)$("qBtns").querySelector("button").focus({preventScroll:true});else B.focus({preventScroll:true})}
+    return;
   }
   const {i,o}=qset[qi],q=Q[i];
   $("qDom").textContent=D[q[0]][0]+" · "+D[q[0]][1];$("qPos").textContent=`Question ${qi+1} of ${qset.length}`;
   $("qScore").textContent=`Score ${qok}`;
-  B.innerHTML=`<div class="qq">${esc(q[1])}</div><div class="qopts">${o.map((j,pos)=>{let cl="";if(picked!==null){if(j===q[3])cl="right";else if(j===picked)cl="wrong"}return `<button class="qo ${cl}" data-o="${j}" ${picked!==null?"disabled":""}><b>${"ABCD"[pos]}</b><span>${esc(q[2][j])}</span></button>`}).join("")}</div>${picked!==null?`<div class="exp"><b>${picked===q[3]?"Correct.":"Not quite. The answer is "+esc(q[2][q[3]])+"."}</b> ${esc(q[4])}</div><div class="qdeep">${deepWrap(`<h4>Why the other answers are wrong</h4><ul>${o.filter(j=>j!==q[3]).map(j=>`<li><b>${esc(q[2][j])}</b>: ${esc(WHY[i][j])}</li>`).join("")}</ul>`+topicHTML(topicFor(q[1],q[1]+" "+q[2][q[3]])))}</div>`:""}`;
+  B.innerHTML=`<div class="qq">${esc(q[1])}</div><div class="qopts">${o.map((j,pos)=>{let cl="";if(picked!==null){if(j===q[3])cl="right";else if(j===picked)cl="wrong"}return `<button class="qo ${cl}" data-o="${j}" ${picked!==null?"disabled":""}><b>${"ABCD"[pos]}</b><span>${esc(q[2][j])}</span></button>`}).join("")}</div>${picked!==null?`<div class="exp"><b>${picked===q[3]?"Correct.":"Not quite. The answer is "+esc(q[2][q[3]])+"."}</b> ${esc(q[4])}</div><div class="qdeep">${deepWrap((WHY[i]?`<h4>Why the other answers are wrong</h4><ul>${o.filter(j=>j!==q[3]).map(j=>`<li><b>${esc(q[2][j])}</b>: ${esc(WHY[i][j])}</li>`).join("")}</ul>`:"")+topicHTML(topicFor(q[1],q[1]+" "+q[2][q[3]])))}</div>`:""}`;
   $("qBtns").innerHTML=picked!==null?`<button class="btn pri" data-k="next">${qi+1<qset.length?"Next question":"See results"}</button>`:"";
   if(focus){if(picked!==null){$("qBtns").querySelector("button").focus({preventScroll:true});say((picked===q[3]?"Correct. ":"Not quite. The answer is "+q[2][q[3]]+". ")+q[4])}else{B.focus({preventScroll:true});say(`Question ${qi+1}: ${q[1]}`)}}
 }
-$("qBody").addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(!b||picked!==null||qi>=qset.length)return;picked=+b.dataset.o;const q=Q[qset[qi].i],ok=picked===q[3];if(ok)qok++;const r=qres[q[0]]||(qres[q[0]]=[0,0]);r[0]+=ok?1:0;r[1]++;const s=S.qs[q[0]]||(S.qs[q[0]]=[0,0]);s[0]+=ok?1:0;s[1]++;markDay();save();drawQ(true);drawProg();drawStat()});
+$("qBody").addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(!b||picked!==null||qi>=qset.length)return;
+  if(qset[qi].k==="p"){picked=b.dataset.o;const ok=picked===qset[qi].id;if(ok)qok++;markDay();save();drawQ(true);drawStat();say(ok?"Correct.":"Not quite. It's "+PLAB[qset[qi].id]);return}
+  picked=+b.dataset.o;const q=Q[qset[qi].i],ok=picked===q[3];const hq=S.qh[q[1]]||(S.qh[q[1]]=[0,0]);hq[0]+=ok?1:0;hq[1]++;if(ok)qok++;const r=qres[q[0]]||(qres[q[0]]=[0,0]);r[0]+=ok?1:0;r[1]++;const s=S.qs[q[0]]||(S.qs[q[0]]=[0,0]);s[0]+=ok?1:0;s[1]++;markDay();save();drawQ(true);drawProg();drawStat()});
 $("qBtns").addEventListener("click",e=>{const k=e.target.closest("[data-k]")?.dataset.k;if(k==="next"){qi++;picked=null;drawQ(true)}else if(k==="new10")startQuiz(10);else if(k==="new25")startQuiz(25)});
 
 /* ---------- cases ---------- */
@@ -1236,24 +1698,225 @@ function drawLists(){
 $("lists").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;keepLists();const k=b.dataset.l;let m=b.dataset.m;if(m==="retry"||(m==="test"&&LS[k]!=="check")){LT[k]=LS[k]==="test"?LT[k]:"";LC[k]={}}if(m==="retry")m="test";LS[k]=m;drawLists();if(m==="test")$("lt"+k)?.focus();if(m==="check"){markDay();save();drawStat()}});
 $("lists").addEventListener("change",e=>{const c=e.target.closest("input[data-lc]");if(!c)return;const [k,j]=c.dataset.lc.split("-");(LC[k]||(LC[k]={}))[j]=c.checked;const got=Object.values(LC[k]).filter(Boolean).length;$("lsc"+k).textContent=`${got} of ${L[k][2].length}`});
 
+/* ---------- labs (performance-based) ---------- */
+const labById=id=>LABS.find(l=>l.id===id);
+const labN=L=>L.type==="order"?L.items.length:L.type==="match"?L.pairs.length:L.fields.length;
+function labInit(L){
+  if(L.type==="order"){let o;do{o=shuf(L.items.map((x,i)=>i))}while(o.every((v,i)=>v===i));return {o}}
+  if(L.type==="match")return {o:L.pairs.map(()=>-1),r:shuf(L.pairs.map((x,i)=>i))};
+  return {o:L.fields.map(()=>-1)};
+}
+function labScore(L,st){
+  if(L.type==="order")return st.o.filter((v,i)=>v===i).length/L.items.length;
+  if(L.type==="match")return st.o.filter((v,i)=>v===i).length/L.pairs.length;
+  return L.fields.filter((f,i)=>f.ok.includes(st.o[i])).length/L.fields.length;
+}
+function labHTML(L,st,review,pfx){
+  const P=pfx||"lab";
+  let h=`<p class="lprompt">${esc(L.prompt)}</p>`;
+  if(L.type==="order"){
+    h+=`<ol class="lord">${st.o.map((v,p)=>{const cl=review?(v===p?"ok":"no"):"";return `<li class="${cl}"><span>${esc(L.items[v])}</span>${review?"":`<span class="mv"><button class="btn sm" data-${P}-up="${p}" aria-label="Move ${esc(L.items[v])} up" ${p?"":"disabled"}>↑</button><button class="btn sm" data-${P}-dn="${p}" aria-label="Move ${esc(L.items[v])} down" ${p<st.o.length-1?"":"disabled"}>↓</button></span>`}</li>`}).join("")}</ol>`;
+    if(review)h+=`<p class="lcor"><b>Correct order:</b> ${L.items.map((x,i)=>`${i+1}. ${esc(x)}`).join(" · ")}</p>`;
+  }else if(L.type==="match"){
+    h+=`<div class="lmat">${L.pairs.map((pr,k)=>{const sel=st.o[k],cl=review?(sel===k?"ok":"no"):"";return `<label class="lrow ${cl}"><span>${esc(pr[0])}</span><select class="dsel" data-${P}-sel="${k}" ${review?"disabled":""}><option value="-1">Choose…</option>${st.r.map(j=>`<option value="${j}"${sel===j?" selected":""}>${esc(L.pairs[j][1])}</option>`).join("")}</select>${review&&sel!==k?`<small>Correct: ${esc(pr[1])}</small>`:""}</label>`}).join("")}</div>`;
+  }else{
+    h+=`<div class="lmat">${L.fields.map((f,k)=>{const sel=st.o[k],ok=f.ok.includes(sel),cl=review?(ok?"ok":"no"):"";return `<label class="lrow ${cl}"><span>${esc(f.label)}</span><select class="dsel" data-${P}-sel="${k}" ${review?"disabled":""}><option value="-1">Choose…</option>${f.opts.map((o,j)=>`<option value="${j}"${sel===j?" selected":""}>${esc(o)}</option>`).join("")}</select>${review&&!ok?`<small>Correct: ${esc(f.opts[f.ok[0]])}</small>`:""}</label>`}).join("")}</div>`;
+  }
+  if(review)h+=`<div class="tip"><b>Why</b>${esc(L.exp)}</div>`;
+  return h;
+}
+function labInput(e,st,P){
+  const up=e.target.closest(`[data-${P}-up]`),dn=e.target.closest(`[data-${P}-dn]`);
+  if(up||dn){const p=+(up?up.dataset[P+"Up"]:dn.dataset[P+"Dn"]),q=up?p-1:p+1;[st.o[p],st.o[q]]=[st.o[q],st.o[p]];return true}
+  return false;
+}
+let labOpen=null,labSt=null,labDone=false;
+function drawLabs(focus){
+  const el=$("labpanel");
+  if(!labOpen){
+    const list=LABS.filter(l=>inExam(l.dom));
+    el.innerHTML=`<div class="cbar"><span>Hands-on tasks like the exam's performance-based questions: order, match and configure.</span></div><div class="cgrid">${list.map(l=>{const b=S.labs[l.id];return `<button class="cc" data-lab="${l.id}"><span class="m">${esc(D[l.dom][0]+" · "+D[l.dom][1])}${b!==undefined?` · <span class="${b===1?"done":""}">Best ${Math.round(b*100)}%</span>`:""}</span><span class="t">${esc(l.t)}</span><span class="m">${l.type==="order"?"Put in order":l.type==="match"?"Match pairs":"Configure settings"}</span></button>`}).join("")}</div>`;
+    if(focus)el.querySelector(".cc")?.focus({preventScroll:true});return;
+  }
+  const L=labById(labOpen);
+  const sc=labDone?labScore(L,labSt):null;
+  el.innerHTML=`<div class="case"><button class="link" data-labback>← All labs</button><div class="m" style="color:var(--mut);font-size:14px">${esc(D[L.dom][0]+" · "+D[L.dom][1])}</div><h2 id="labH" tabindex="-1">${esc(L.t)}</h2>${labDone?`<p class="lscore">${Math.round(sc*100)}% correct</p>`:""}${labHTML(L,labSt,labDone,"lab")}<div class="row" style="margin-top:14px">${labDone?`<button class="btn" data-labretry>Try again</button><button class="btn pri" data-labback>All labs</button>`:`<button class="btn pri" data-labcheck>Check</button>`}</div></div>`;
+  if(focus)$("labH").focus({preventScroll:true});
+}
+$("labpanel").addEventListener("click",e=>{
+  const o=e.target.closest("[data-lab]");if(o){labOpen=o.dataset.lab;labSt=labInit(labById(labOpen));labDone=false;drawLabs(true);return}
+  if(e.target.closest("[data-labback]")){labOpen=null;drawLabs(true);return}
+  if(e.target.closest("[data-labretry]")){labSt=labInit(labById(labOpen));labDone=false;drawLabs(true);return}
+  if(e.target.closest("[data-labcheck]")){const L=labById(labOpen),sc=labScore(L,labSt);labDone=true;S.labs[L.id]=Math.max(S.labs[L.id]||0,sc);markDay();save();drawStat();drawLabs(true);say(`${Math.round(sc*100)}% correct`);return}
+  if(labSt&&!labDone&&labInput(e,labSt,"lab"))drawLabs();
+});
+$("labpanel").addEventListener("change",e=>{const s=e.target.closest("[data-lab-sel]");if(s&&labSt)labSt.o[+s.dataset.labSel]=+s.value});
+
+/* ---------- photo ID ---------- */
+const PLAB={"ram-dimm":"Desktop DDR4 DIMM","ram-sodimm":"Laptop SO-DIMM","m2-ssd":"M.2 NVMe SSD","sata":"SATA drive with data and power cables","atx-24":"24-pin ATX power connector","cpu-socket":"LGA CPU socket","fiber":"LC and SC fiber connectors","usb-c":"USB-C connectors","video-ports":"DisplayPort, HDMI and DVI outputs","punchdown":"Punchdown tool","crimper":"RJ45 crimper","toner-probe":"Tone generator and probe","multimeter":"Multimeter","esd":"Anti-static wrist strap","toner":"Laser toner cartridge","patch-panel":"Patch panels and switches","tpm":"TPM module","psu":"ATX power supply","cable-tester":"Network cable tester","capacitors":"Bulging (failed) capacitors","access-point":"Wireless access point","hdd-open":"Inside a hard disk drive","thermal-paste":"Thermal paste"};
+function photoSet(n){
+  const ids=Object.keys(PLAB).filter(k=>PHOTOS[k]);
+  return shuf(ids.slice()).slice(0,n).map(id=>{const opts=[id].concat(shuf(ids.filter(x=>x!==id)).slice(0,3));return {k:"p",id,o:shuf(opts)}});
+}
+
+/* ---------- weak spots ---------- */
+const qKey=i=>Q[i][1];
+function weakSet(n){
+  const ids=Q.map((q,i)=>i).filter(i=>inExam(Q[i][0]));
+  const acc=k=>{const v=S.qs[k];return v&&v[1]?v[0]/v[1]:0.5};
+  const score=i=>{const h=S.qh[qKey(i)];const miss=h?(h[1]-h[0])/h[1]:null;return (miss===null?0.4*(1-acc(Q[i][0])):0.6+miss)+Math.random()*0.15};
+  return ids.sort((a,b)=>score(b)-score(a)).slice(0,n).map(i=>({k:"q",i,o:shuf([0,1,2,3])}));
+}
+const hasHistory=()=>Object.keys(S.qh).length>0;
+
+/* ---------- practice exam ---------- */
+let exTimer=0,exGrid=false,exConfirm=false,exReview="all";
+const PASS={c1:675,c2:700};
+function startExam(core){
+  const labs=shuf(LABS.filter(l=>l.dom.startsWith(core))).slice(0,3).map(l=>({k:"lab",id:l.id,st:labInit(l)}));
+  const qs=pickQs(90-labs.length,k=>k.startsWith(core)).map(x=>({k:"q",i:x.i,o:x.o}));
+  S.ex={core,items:labs.concat(qs),ans:{},fl:{},t0:Date.now(),dur:90*60*1000,idx:0};
+  exGrid=false;exConfirm=false;save();runTimer();drawExam(true);
+}
+const exLeft=()=>S.ex?S.ex.t0+S.ex.dur-Date.now():0;
+const fmtT=ms=>{const s=Math.max(0,Math.round(ms/1000));return `${Math.floor(s/60)}:${pad(s%60)}`};
+function runTimer(){clearInterval(exTimer);if(!S.ex)return;exTimer=setInterval(()=>{const l=exLeft();const t=$("exT");if(t)t.textContent=fmtT(l);if(l<=0){clearInterval(exTimer);submitExam(true)}},1000)}
+function itemScore(it,ans){if(it.k==="lab")return labScore(labById(it.id),it.st);return ans===Q[it.i][3]?1:0}
+function itemDone(it,ans){return it.k==="lab"?it.st.o.some(v=>v>=0)&&(labById(it.id).type==="order"?true:it.st.o.every(v=>v>=0)):ans!==undefined}
+function submitExam(timeUp){
+  const X=S.ex;if(!X)return;clearInterval(exTimer);
+  let w=0,sum=0;const dm={};
+  X.items.forEach((it,n)=>{const wt=it.k==="lab"?3:1,s=itemScore(it,X.ans[n]),dk=it.k==="lab"?labById(it.id).dom:Q[it.i][0];w+=wt;sum+=wt*s;const d=dm[dk]||(dm[dk]=[0,0]);d[0]+=s;d[1]++;
+    if(it.k==="q"&&X.ans[n]!==undefined){const ok=s===1,h=S.qh[qKey(it.i)]||(S.qh[qKey(it.i)]=[0,0]);h[0]+=ok?1:0;h[1]++;const q=S.qs[dk]||(S.qs[dk]=[0,0]);q[0]+=ok?1:0;q[1]++}});
+  const pct=sum/w,score=Math.round(100+800*pct);
+  S.xr={core:X.core,items:X.items,ans:X.ans,score,pct,dm,d:today(),timeUp:!!timeUp,used:Math.min(X.dur,Date.now()-X.t0)};
+  S.xh=(S.xh||[]).concat([{d:today(),c:X.core,s:score,p:Math.round(pct*1000)/1000}]).slice(-20);
+  S.ex=null;markDay();save();drawStat();drawProg();exReview="all";drawExam(true);
+}
+function drawExam(focus){
+  const el=$("exampanel");
+  if(S.ex){
+    const X=S.ex,n=X.idx,it=X.items[n],tot=X.items.length;
+    const answered=X.items.filter((t,k)=>itemDone(t,X.ans[k])).length;
+    let body="";
+    if(exGrid){
+      body=`<p class="m">${answered} of ${tot} answered. Flagged items are marked.</p><div class="xgrid">${X.items.map((t,k)=>`<button class="xg ${itemDone(t,X.ans[k])?"a":""} ${X.fl[k]?"f":""} ${k===n?"c":""}" data-xgo="${k}" aria-label="Question ${k+1}${X.fl[k]?", flagged":""}${itemDone(t,X.ans[k])?", answered":""}">${k+1}</button>`).join("")}</div>`;
+    }else if(it.k==="lab"){
+      const L=labById(it.id);body=`<div class="m">Lab · ${esc(D[L.dom][1])}</div><h3 class="xq" tabindex="-1" id="xQ">${esc(L.t)}</h3>${labHTML(L,it.st,false,"xl")}`;
+    }else{
+      const q=Q[it.i];body=`<h3 class="xq" tabindex="-1" id="xQ">${esc(q[1])}</h3><div class="qopts">${it.o.map((j,p)=>`<button class="qo ${X.ans[n]===j?"sel":""}" data-xo="${j}" aria-pressed="${X.ans[n]===j}"><b>${"ABCD"[p]}</b><span>${esc(q[2][j])}</span></button>`).join("")}</div>`;
+    }
+    el.innerHTML=`<div class="xbar"><span><b>${X.core==="c1"?"Core 1":"Core 2"}</b> · ${exGrid?"Overview":`${n+1} of ${tot}`}</span><span class="xt" aria-label="Time left">⏱ <b id="exT">${fmtT(exLeft())}</b></span></div>
+    <div class="case xcase">${body}</div>
+    <div class="xnav">${exGrid?`<button class="btn" data-xgrid>Back to question</button>`:`<button class="btn" data-xprev ${n?"":"disabled"}>Back</button><button class="btn" data-xflag aria-pressed="${!!X.fl[n]}">${X.fl[n]?"Unflag":"Flag"}</button><button class="btn" data-xgrid>All questions</button><button class="btn pri" data-xnext ${n<tot-1?"":"disabled"}>Next</button>`}</div>
+    <div class="xsub">${exConfirm?`<span>${tot-answered} unanswered. Submit now?</span><button class="btn bad" data-xsubmit>Yes, submit</button><button class="btn" data-xcancel>Keep going</button>`:`<button class="link" data-xask>Submit exam</button>`}</div>`;
+    if(focus)($("xQ")||el.querySelector(".xg.c"))?.focus({preventScroll:true});
+    return;
+  }
+  if(S.xr){
+    const R=S.xr,pass=R.score>=PASS[R.core];
+    const list=R.items.map((it,k)=>({it,k,s:itemScore(it,R.ans[k])})).filter(x=>exReview==="all"||x.s<1);
+    el.innerHTML=`<div class="case"><div class="xres"><div><div class="m">${R.core==="c1"?"Core 1 (220-1201)":"Core 2 (220-1202)"} practice exam · ${esc(R.d)}${R.timeUp?" · time ran out":""}</div><div class="res ${pass?"pass":"fail"}">${R.score}</div><div class="m">Estimated score out of 900 · ${pass?"Pass":"Below the"} ${PASS[R.core]} pass mark · ${Math.round(R.pct*100)}% correct · ${Math.round(R.used/60000)} min</div></div></div>
+    <p class="m">CompTIA doesn't publish how it scales scores, so this maps your weighted percentage (labs count 3×) onto 100-900. Treat it as a guide.</p>
+    <div class="bars">${Object.entries(R.dm).sort((a,b)=>a[0]<b[0]?-1:1).map(([k,v])=>`<div class="bar"><div>${esc(D[k][1])}<div class="t"><span style="width:${v[0]/v[1]*100}%"></span></div></div><div class="n">${Math.round(v[0]*10)/10}/${v[1]}</div></div>`).join("")}</div>
+    <div class="row" style="margin:16px 0 8px"><button class="btn pri" data-xnew="${R.core}">New ${R.core==="c1"?"Core 1":"Core 2"} exam</button><button class="btn" data-xnew="${R.core==="c1"?"c2":"c1"}">Try ${R.core==="c1"?"Core 2":"Core 1"}</button></div>
+    <h3 style="margin:18px 0 6px">Review</h3><div class="seg" role="group" aria-label="Review filter" style="display:inline-flex;margin-bottom:8px"><button data-xrf="all" aria-pressed="${exReview==="all"}">All</button><button data-xrf="miss" aria-pressed="${exReview==="miss"}">Missed only</button></div>
+    <div class="xrev">${list.map(({it,k,s})=>{if(it.k==="lab"){const L=labById(it.id);return `<details><summary><span class="${s===1?"okc":"noc"}">${s===1?"✓":Math.round(s*100)+"%"}</span> ${k+1}. Lab: ${esc(L.t)}</summary>${labHTML(L,it.st,true,"rv")}</details>`}
+      const q=Q[it.i],a=R.ans[k];return `<details><summary><span class="${s?"okc":"noc"}">${s?"✓":"✗"}</span> ${k+1}. ${esc(q[1])}</summary><p><b>Your answer:</b> ${a===undefined?"(none)":esc(q[2][a])}<br><b>Correct:</b> ${esc(q[2][q[3]])}</p><p>${esc(q[4])}</p>${deepWrap(topicHTML(topicFor(q[1],q[1]+" "+q[2][q[3]])))}</details>`}).join("")||`<p class="m">Nothing missed. Nice work.</p>`}</div></div>`;
+    if(focus)el.querySelector(".res")?.scrollIntoView({block:"nearest"});
+    return;
+  }
+  const hist=(S.xh||[]).slice(-5).reverse();
+  el.innerHTML=`<div class="case"><h2>Timed practice exam</h2><p class="scene">Like the real thing: up to 90 questions in 90 minutes, starting with 3 hands-on labs, mixed by each domain's share of the exam. You can flag questions, jump around, and change answers until you submit.</p>
+  <div class="row"><button class="btn pri" data-xnew="c1">Start Core 1 (220-1201)</button><button class="btn pri" data-xnew="c2">Start Core 2 (220-1202)</button></div>
+  ${hist.length?`<h3 style="margin:18px 0 6px">Recent results</h3><ul class="xh">${hist.map(h=>`<li>${esc(h.d)} · ${h.c==="c1"?"Core 1":"Core 2"} · <b>${h.s}</b> ${h.s>=PASS[h.c]?"pass":"below pass"}</li>`).join("")}</ul>`:""}</div>`;
+}
+$("exampanel").addEventListener("click",e=>{
+  const t=e.target,X=S.ex;
+  const nw=t.closest("[data-xnew]");if(nw){startExam(nw.dataset.xnew);return}
+  const rf=t.closest("[data-xrf]");if(rf){exReview=rf.dataset.xrf;drawExam();return}
+  if(!X)return;
+  const o=t.closest("[data-xo]");if(o){X.ans[X.idx]=+o.dataset.xo;save();drawExam();return}
+  const g=t.closest("[data-xgo]");if(g){X.idx=+g.dataset.xgo;exGrid=false;save();drawExam(true);return}
+  if(t.closest("[data-xnext]")){X.idx=Math.min(X.items.length-1,X.idx+1);save();drawExam(true);return}
+  if(t.closest("[data-xprev]")){X.idx=Math.max(0,X.idx-1);save();drawExam(true);return}
+  if(t.closest("[data-xflag]")){X.fl[X.idx]=!X.fl[X.idx];if(!X.fl[X.idx])delete X.fl[X.idx];save();drawExam();return}
+  if(t.closest("[data-xgrid]")){exGrid=!exGrid;drawExam(true);return}
+  if(t.closest("[data-xask]")){exConfirm=true;drawExam();return}
+  if(t.closest("[data-xcancel]")){exConfirm=false;drawExam();return}
+  if(t.closest("[data-xsubmit]")){exConfirm=false;submitExam(false);return}
+  const it=X.items[X.idx];if(it&&it.k==="lab"&&labInput(e,it.st,"xl")){save();drawExam()}
+});
+$("exampanel").addEventListener("change",e=>{const s=e.target.closest("[data-xl-sel]");const X=S.ex;if(s&&X){X.items[X.idx].st.o[+s.dataset.xlSel]=+s.value;save()}});
+
+/* ---------- practice modes ---------- */
+let qmode="quiz";
+function setMode(m){
+  qmode=m;$("qmodes").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.qm===m));
+  $("qpanel").hidden=!["quiz","weak","photo"].includes(m);$("labpanel").hidden=m!=="labs";$("exampanel").hidden=m!=="exam";
+  if(m==="labs")drawLabs();else if(m==="exam")drawExam();else startQuiz();
+}
+$("qmodes").addEventListener("click",e=>{const b=e.target.closest("[data-qm]");if(b&&b.dataset.qm!==qmode)setMode(b.dataset.qm)});
+
+/* ---------- readiness ---------- */
+function readiness(core){
+  const ks=Object.keys(D).filter(k=>k.startsWith(core));let sum=0,tot=0;
+  ks.forEach(k=>{const ids=C.map((c,i)=>i).filter(i=>C[i][0]===k);const m=ids.length?ids.reduce((s,i)=>s+(S.box[i]||0),0)/(ids.length*5):0;const q=S.qs[k];const qa=q&&q[1]>=5?q[0]/q[1]:null;const r=qa===null?m:(m+qa)/2;sum+=D[k][2]*r;tot+=D[k][2]});
+  let r=tot?sum/tot:0;
+  const last=(S.xh||[]).filter(h=>h.c===core).slice(-1)[0];
+  if(last)r=(r+last.p)/2;
+  return {r:Math.round(r*100),last};
+}
+function drawReady(){
+  const cores=S.exam==="all"?["c1","c2"]:[S.exam];
+  const started=c=>C.some((x,i)=>x[0].startsWith(c)&&S.due[i])||Object.keys(S.qs).some(k=>k.startsWith(c))||(S.xh||[]).some(h=>h.c===c);
+  $("ready").innerHTML=cores.map(c=>{const {r,last}=readiness(c);return `<div class="rd"><div class="m">${c==="c1"?"Core 1 (220-1201)":"Core 2 (220-1202)"} readiness</div><div class="rv">${started(c)?r+"%":"Not started"}</div><div class="t"><span style="width:${r}%"></span></div><div class="m">${last?`Last practice exam: <b>${last.s}</b> (${last.s>=PASS[c]?"pass":"below "+PASS[c]})`:"Take a practice exam to sharpen this."}</div></div>`}).join("")+`<p class="m rdn">Readiness blends card mastery and quiz accuracy in each domain, weighted by its share of the exam, with your latest practice exam.</p>`;
+}
+
+/* ---------- search ---------- */
+function drawSearch(){
+  const t=$("srch").value.trim().toLowerCase(),on=t.length>=2;
+  $("sres").hidden=!on;$("deckArea").hidden=on;if(!on)return;
+  const ws=t.split(/\s+/),hit=s=>{s=s.toLowerCase();return ws.every(w=>s.includes(w))};
+  const cs=C.map((c,i)=>i).filter(i=>hit(C[i][1]+" "+C[i][2])),ts=TOPICS.filter(x=>hit(x[1]+" "+x[3].join(" ")+" "+x[4])),ks=CASES.filter(c=>hit(c.t+" "+c.scene));
+  const n=cs.length+ts.length+ks.length;
+  $("sres").innerHTML=`<p class="m">${n?`${n} result${n>1?"s":""}`:"No matches. Try fewer or different words."}</p>`+
+   ts.slice(0,8).map(x=>`<details class="sr"><summary><span class="m">Topic</span> ${esc(x[1])}</summary>${topicHTML(x)}</details>`).join("")+
+   ks.slice(0,5).map(c=>`<button class="sr srb" data-scase="${c.id}"><span class="m">Case</span> ${esc(c.t)}</button>`).join("")+
+   cs.slice(0,40).map(i=>`<details class="sr"><summary><span class="m">${esc(D[C[i][0]][1])}</span> ${esc(C[i][1])}</summary><p class="a">${esc(C[i][2])}</p>${deepWrap(topicHTML(topicFor(C[i][1],C[i][1]+" "+C[i][2])))}</details>`).join("");
+}
+$("srch").addEventListener("input",drawSearch);
+$("sres").addEventListener("click",e=>{const b=e.target.closest("[data-scase]");if(!b)return;caseOpen=b.dataset.scase;caseStep=0;drawCases();$("tab-cases").click();$("cases").scrollIntoView({block:"start"})});
+
+/* ---------- Android app bridge: reminder and backup sharing ---------- */
+const BR=window.AplusApp;
+if(BR){
+  $("remBox").hidden=false;$("bkShare").hidden=false;
+  try{const r=BR.getReminder();if(r)$("remTime").value=r;$("remMsg").textContent=r?`Reminder set for ${r} each day.`:"No reminder set."}catch(e){}
+  $("remSave").addEventListener("click",()=>{const v=$("remTime").value;if(!/^\d\d:\d\d$/.test(v)){$("remMsg").textContent="Pick a time first.";return}const [h,m]=v.split(":").map(Number);let ok=false;try{ok=BR.setReminder(h,m)}catch(e){}$("remMsg").textContent=ok?`Reminder set for ${v} each day. It's skipped on days you've already studied.`:"Couldn't set the reminder. Check that notifications are allowed for this app."});
+  $("remOff").addEventListener("click",()=>{try{BR.cancelReminder()}catch(e){}$("remMsg").textContent="Reminder turned off."});
+  $("bkShare").addEventListener("click",()=>{try{BR.shareText(toDisk())}catch(e){$("bkMsg").textContent="Couldn't open sharing. Use Copy backup instead."}});
+}
+
 /* ---------- progress, backup, reset ---------- */
 function drawProg(){
+  drawReady();
   $("prog").innerHTML=Object.keys(D).filter(inExam).map(k=>{
     const ids=C.map((c,i)=>i).filter(i=>C[i][0]===k);
     const m=ids.reduce((s,i)=>s+(S.box[i]||0),0)/(ids.length*5)*100;
     const q=S.qs[k];
-    return `<div class="pr"><span>${esc(D[k][0]+" · "+D[k][1])}</span><span class="w">${D[k][2]}% of exam · ${Math.round(m)}% mastered${q?` · quiz ${q[0]}/${q[1]}`:""}</span><div class="t"><span style="width:${m}%"></span></div></div>`}).join("");
+    return `<div class="pr"><span>${esc(k==="xac"?"Acronyms":D[k][0]+" · "+D[k][1])}</span><span class="w">${D[k][2]?D[k][2]+"% of exam · ":""}${Math.round(m)}% mastered${q?` · quiz ${q[0]}/${q[1]}`:""}</span><div class="t"><span style="width:${m}%"></span></div></div>`}).join("");
 }
 $("bkCopy").addEventListener("click",async()=>{const t=toDisk();$("bkTxt").value=t;try{await navigator.clipboard.writeText(t);$("bkMsg").textContent="Copied. Paste it somewhere safe, like a note."}catch(e){$("bkTxt").select();$("bkMsg").textContent="Your browser blocked copying. The text is selected above; copy it by hand."}});
-$("bkLoad").addEventListener("click",()=>{let o;try{o=JSON.parse($("bkTxt").value)}catch(e){$("bkMsg").textContent="That doesn't look like a backup. Paste the whole text you copied.";return}if(!isObj(o)||!isObj(o.box)){$("bkMsg").textContent="That doesn't look like a backup from this app.";return}S=clean(o);save();applyExam();buildDeck();drawProg();$("bkMsg").textContent=saveOk?"Progress restored.":"Restored for now, but this browser isn't saving."});
+$("bkLoad").addEventListener("click",()=>{let o;try{o=JSON.parse($("bkTxt").value)}catch(e){$("bkMsg").textContent="That doesn't look like a backup. Paste the whole text you copied.";return}if(!isObj(o)||!isObj(o.box)){$("bkMsg").textContent="That doesn't look like a backup from this app.";return}S=clean(o);save();applyExam();buildDeck();drawProg();drawExam();drawLabs();if(S.ex)runTimer();$("bkMsg").textContent=saveOk?"Progress restored.":"Restored for now, but this browser isn't saving."});
 let rTimer=0;
-$("reset").addEventListener("click",e=>{const b=e.currentTarget;clearTimeout(rTimer);if(b.dataset.c){S=clean({exam:S.exam,depth:S.depth});save();drawProg();buildDeck();startQuiz();b.textContent="Progress reset";delete b.dataset.c;rTimer=setTimeout(()=>{b.textContent="Reset all progress"},3000);return}b.dataset.c=1;b.textContent="Tap again to erase cards, notes and quiz stats";rTimer=setTimeout(()=>{delete b.dataset.c;b.textContent="Reset all progress"},5000)});
+$("reset").addEventListener("click",e=>{const b=e.currentTarget;clearTimeout(rTimer);if(b.dataset.c){S=clean({exam:S.exam,depth:S.depth});clearInterval(exTimer);save();drawProg();buildDeck();startQuiz();drawExam();drawLabs();b.textContent="Progress reset";delete b.dataset.c;rTimer=setTimeout(()=>{b.textContent="Reset all progress"},3000);return}b.dataset.c=1;b.textContent="Tap again to erase cards, notes and quiz stats";rTimer=setTimeout(()=>{delete b.dataset.c;b.textContent="Reset all progress"},5000)});
 
 /* ---------- exam, tabs, keys ---------- */
 function applyDepth(){$("depth").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.d===S.depth))}
 $("depth").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b||b.dataset.d===S.depth)return;S.depth=b.dataset.d;save();applyDepth();if(flipped)drawCard();if(picked!==null)drawQ();say(S.depth==="deep"?"In-depth answers on":"Quick answers on")});
 function applyExam(){$("exam").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.x===S.exam));drawChips()}
-$("exam").addEventListener("click",e=>{const b=e.target.closest("[data-x]");if(!b||b.dataset.x===S.exam)return;S.exam=b.dataset.x;save();applyExam();buildDeck();caseOpen=null;drawCases();if(!quizLive())startQuiz();else $("qNote").hidden=false;drawProg()});
+$("exam").addEventListener("click",e=>{const b=e.target.closest("[data-x]");if(!b||b.dataset.x===S.exam)return;S.exam=b.dataset.x;save();applyExam();buildDeck();caseOpen=null;drawCases();labOpen=null;if(qmode==="labs")drawLabs();if(!quizLive())startQuiz();else $("qNote").hidden=false;drawProg()});
 $("qNote").addEventListener("click",e=>{if(e.target.closest("button")){$("qNote").hidden=true;startQuiz()}});
 $("tabs").addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const bs=[...$("tabs").querySelectorAll("button")],i=bs.indexOf(document.activeElement);if(i<0)return;const n=bs[(i+(e.key==="ArrowRight"?1:bs.length-1))%bs.length];n.focus();n.click()});
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;$("tabs").querySelectorAll("button").forEach(x=>{x.setAttribute("aria-selected",x===b);x.tabIndex=x===b?0:-1});document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.t))});
@@ -1304,7 +1967,7 @@ $("install").addEventListener("click",async()=>{if(!installEvt)return;installEvt
 addEventListener("appinstalled",()=>{$("install").hidden=true});
 checkUpdate(true);
 
-applyExam();applyDepth();buildDeck();startQuiz();drawProg();drawLists();drawCases();
+applyExam();applyDepth();buildDeck();startQuiz();drawProg();drawLists();drawCases();drawLabs();if(S.ex){if(exLeft()<=0)submitExam(true);else runTimer()}drawExam();
 $("tabs").querySelectorAll("button").forEach(x=>{x.tabIndex=x.getAttribute("aria-selected")==="true"?0:-1});
 try{localStorage.setItem(KEY+"-test","1");localStorage.removeItem(KEY+"-test")}catch(e){saveOk=false}
 $("saveWarn").hidden=saveOk;

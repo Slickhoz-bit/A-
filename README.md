@@ -11,6 +11,11 @@ A study app for CompTIA A+ Core 1 (220-1201) and Core 2 (220-1202).
 - **Ports drill** for the 14 ports on the 220-1201 objectives.
 - **Must-know lists** with a "Test me" recall mode.
 - **In-depth mode.** Switch **Quick / In depth** at the top. In depth shows a full explanation, a real-world example, photos and diagrams on every card, plus why each wrong quiz answer is wrong. In Quick mode each item has a **Go deeper** link instead.
+- **Practice exams.** Up to 90 questions in 90 minutes per Core, starting with 3 labs, weighted by domain. Flag, jump around, submit, then get an estimated 100-900 score and a full review.
+- **Labs.** 14 hands-on tasks like the exam's performance-based questions: put steps in order, match items, or configure a SOHO router or a static IP.
+- **Weak spots, Photo ID and Acronyms.** Drill the questions and cards you miss most, identify hardware from photos, and study the A+ acronym list.
+- **Search and readiness.** Search every card and topic; a readiness score per Core blends mastery, quiz accuracy and your last practice exam.
+- **Android extras.** A daily study reminder (skipped on days you've studied) and Share backup.
 - **Case studies.** 12 troubleshooting scenarios in the **Cases** tab, worked one step at a time.
 - **Progress by domain**, plus copy-and-paste backup to move progress between devices.
 

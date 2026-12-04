@@ -1,5 +1,5 @@
 // Bump CACHE together with APP_VERSION in index.html and version.json on every release.
-const CACHE = "aplus-1.1.0";
+const CACHE = "aplus-1.2.0";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {
