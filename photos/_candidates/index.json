@@ -1,0 +1,412 @@
+{
+ "ram-dimm": [
+  {
+   "n": 0,
+   "title": "File:RAM Module (SDRAM-DDR4).jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "ElooKoN"
+  },
+  {
+   "n": 1,
+   "title": "File:16 GiB-DDR4-RAM-Riegel RAM019FIX Small Crop 90 PCNT.png",
+   "license": "CC BY 4.0",
+   "artist": "PantheraLeo1359531"
+  }
+ ],
+ "ram-sodimm": [],
+ "m2-ssd": [
+  {
+   "n": 0,
+   "title": "File:256GB 2230 NVME SSD + 256GB NGFF SSD.jpg",
+   "license": "CC0",
+   "artist": "User5515"
+  },
+  {
+   "n": 1,
+   "title": "File:Samsung 980 PRO PCIe 4.0 NVMe SSD 1TB-top PNr\u00b00915.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "D-Kuru"
+  },
+  {
+   "n": 2,
+   "title": "File:ExpressCard to M.2 2230 or 2242 NVMe SSD adapter front and back views.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Siarhei Besarab"
+  },
+  {
+   "n": 3,
+   "title": "File:NVMe SSd.jpg",
+   "license": "CC0",
+   "artist": "User5515"
+  }
+ ],
+ "sata": [
+  {
+   "n": 0,
+   "title": "File:Dell Inspiron 3880 SATA hard drive cable.jpg",
+   "license": "CC BY 4.0",
+   "artist": "Evan0512"
+  },
+  {
+   "n": 1,
+   "title": "File:SATA connector.jpg",
+   "license": "CC0",
+   "artist": "hystiff"
+  },
+  {
+   "n": 2,
+   "title": "File:SATA power cable.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "No machine-readable author provided. FEXX assumed (based on copyright claims)."
+  },
+  {
+   "n": 3,
+   "title": "File:Serial ATA hard disk connected.jpg",
+   "license": "CC BY-SA 2.5",
+   "artist": "Thomas Rosenau, User:Pumbaa80"
+  }
+ ],
+ "atx-24": [
+  {
+   "n": 0,
+   "title": "File:24-pin ATX power plug from a Seasonic PSU 20131105.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Dsimic"
+  },
+  {
+   "n": 1,
+   "title": "File:ATX Power Connector - Front.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Rhorton4549"
+  },
+  {
+   "n": 2,
+   "title": "File:ATX Power Connector - Side.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Rhorton4549"
+  },
+  {
+   "n": 3,
+   "title": "File:ATX computer case - left - 2018-05-18.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Bretwa"
+  }
+ ],
+ "cpu-socket": [
+  {
+   "n": 0,
+   "title": "File:LGA 775 CPU Socket.jpg",
+   "license": "CC BY 2.0",
+   "artist": "Nayu Kim from Toronto, Canada"
+  },
+  {
+   "n": 1,
+   "title": "File:LGA Socket 1366.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Appaloosa"
+  },
+  {
+   "n": 2,
+   "title": "File:AsRock H97 Fatal1ty Sockel 1150.png",
+   "license": "CC BY-SA 4.0",
+   "artist": "Sturmj\u00e4ger"
+  },
+  {
+   "n": 3,
+   "title": "File:PCWare IPM41-D3 Motherboard (53162981530).jpg",
+   "license": "CC0",
+   "artist": "Davidson F"
+  }
+ ],
+ "rj45": [],
+ "fiber": [
+  {
+   "n": 0,
+   "title": "File:Lc-sc-fiber-connectors.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": ""
+  },
+  {
+   "n": 1,
+   "title": "File:GBIC und SFP.jpg",
+   "license": "CC BY-SA 2.0 de",
+   "artist": "Joachim M\u00fcllerchen (Jom at de.wikipedia)"
+  }
+ ],
+ "usb-c": [
+  {
+   "n": 0,
+   "title": "File:Two USB-C connectors being held.jpg",
+   "license": "CC BY 4.0",
+   "artist": "Logant547"
+  },
+  {
+   "n": 1,
+   "title": "File:A Micro-A USB port.jpeg",
+   "license": "CC BY-SA 3.0",
+   "artist": "User:heaveen"
+  },
+  {
+   "n": 2,
+   "title": "File:Multi-USB and charger.jpg",
+   "license": "CC BY 4.0",
+   "artist": "SD hehua"
+  },
+  {
+   "n": 3,
+   "title": "File:USB-type C to become EU's common charger by end of 2024.jpg",
+   "license": "CC BY 2.0",
+   "artist": "European Parliament"
+  }
+ ],
+ "video-ports": [
+  {
+   "n": 0,
+   "title": "File:EVGA 02G-P4-2966-KR outputs 20150129.jpg",
+   "license": "CC BY 2.0",
+   "artist": "MiNe"
+  },
+  {
+   "n": 1,
+   "title": "File:Sapphire Radeon RX 560 4G GDDR5 20250830 HOF4259-HDR RAW-Export.png",
+   "license": "CC BY 4.0",
+   "artist": "PantheraLeo1359531"
+  },
+  {
+   "n": 2,
+   "title": "File:Sapphire Radeon RX 560 4G GDDR5 20250830 HOF4265 RAW-Export.png",
+   "license": "CC BY 4.0",
+   "artist": "PantheraLeo1359531"
+  },
+  {
+   "n": 3,
+   "title": "File:Sapphire Radeon RX 560 4G GDDR5 20250830 HOF4262-HDR RAW-Export.png",
+   "license": "CC BY 4.0",
+   "artist": "PantheraLeo1359531"
+  }
+ ],
+ "punchdown": [
+  {
+   "n": 0,
+   "title": "File:Punch-down-tool-Krone-and-110-0a.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Adamantios"
+  }
+ ],
+ "crimper": [
+  {
+   "n": 0,
+   "title": "File:Cable stripper, cable tester (RJ45, RJ11), LSA-Tool and crimping tool.jpg",
+   "license": "CC BY 4.0",
+   "artist": "www.heimnetzwerke.net"
+  },
+  {
+   "n": 1,
+   "title": "File:Crimpt\u00e5ng f\u00f6r modul\u00e4r kontakt RJ11 och RJ45 Crimping pliers.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "No machine-readable author provided. Magma assumed (based on copyright claims)."
+  },
+  {
+   "n": 2,
+   "title": "File:Crimping-pliers-pro-RJ-0a.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Adamantios"
+  },
+  {
+   "n": 3,
+   "title": "File:CrimpZangeRJ.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Appaloosa 14:53, 7 September 2006 (UTC)"
+  }
+ ],
+ "toner-probe": [
+  {
+   "n": 0,
+   "title": "File:Tone-generator-and-wire-tracker-0a.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Adamantios"
+  }
+ ],
+ "cable-tester": [],
+ "multimeter": [
+  {
+   "n": 0,
+   "title": "File:2017 Cyfrowy miernik uniwersalny.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Jacek Halicki"
+  },
+  {
+   "n": 1,
+   "title": "File:Multimeter Gossen Metra Hit.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Harke"
+  },
+  {
+   "n": 2,
+   "title": "File:Digital Multimeter Aka.jpg",
+   "license": "CC BY-SA 2.5",
+   "artist": "Andr\u00e9 Karwath aka Aka"
+  },
+  {
+   "n": 3,
+   "title": "File:Cen-Tech Digital Multimeter (ii).jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Kshew12"
+  }
+ ],
+ "capacitors": [],
+ "battery": [],
+ "esd": [
+  {
+   "n": 0,
+   "title": "File:Antistatic wrist strap (2).jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Harke"
+  },
+  {
+   "n": 1,
+   "title": "File:Antistatic wrist strap.jpg",
+   "license": "CC BY 3.0",
+   "artist": "Kms"
+  },
+  {
+   "n": 2,
+   "title": "File:AntiStatic-Wrist-Guard.jpg",
+   "license": "Public domain",
+   "artist": "Evan-Amos"
+  },
+  {
+   "n": 3,
+   "title": "File:Antistatic wrist strap 2.JPG",
+   "license": "Public domain",
+   "artist": "MKFI"
+  }
+ ],
+ "toner": [
+  {
+   "n": 0,
+   "title": "File:Samsung laser toner cartridge front view.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "W.carter"
+  },
+  {
+   "n": 1,
+   "title": "File:Four Samsung laser toner cartridges front view.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "W.carter"
+  },
+  {
+   "n": 2,
+   "title": "File:HP 117A - black laser toner cartridge-2407.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Raimond Spekking"
+  },
+  {
+   "n": 3,
+   "title": "File:HP 117A - black laser toner cartridge-2408.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Raimond Spekking"
+  }
+ ],
+ "fuser": [],
+ "patch-panel": [
+  {
+   "n": 0,
+   "title": "File:19-inch rackmount Ethernet switches and patch panels.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Dsimic"
+  },
+  {
+   "n": 1,
+   "title": "File:ESnet Network equipment at NERSC.jpg",
+   "license": "CC0",
+   "artist": "Derrick Coetzee from Berkeley, CA, USA"
+  },
+  {
+   "n": 2,
+   "title": "File:Computer rack with switches and cables.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Yann"
+  },
+  {
+   "n": 3,
+   "title": "File:Baie de brassage.JPG",
+   "license": "CC BY-SA 3.0",
+   "artist": "Arnaud 25"
+  }
+ ],
+ "thermal-paste": [],
+ "access-point": [],
+ "tpm": [
+  {
+   "n": 0,
+   "title": "File:TPM Asus.jpg",
+   "license": "Public domain",
+   "artist": "FxJ"
+  },
+  {
+   "n": 1,
+   "title": "File:Lenovo N20 Chrome - motherboard - Infineon SLB9655TT12-49890.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Raimond Spekking"
+  },
+  {
+   "n": 2,
+   "title": "File:TPM 20-Pin Connector.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Kent Madsen"
+  },
+  {
+   "n": 3,
+   "title": "File:CS-TPM (15990101388).jpg",
+   "license": "CC BY-SA 2.0",
+   "artist": "wiltshirespotter"
+  }
+ ],
+ "hdd-open": [
+  {
+   "n": 0,
+   "title": "File:Seagate Microdrive Actuator Arm, Read Write Head and Platter (8573412416).png",
+   "license": "CC BY-SA 2.0",
+   "artist": "Dennis van Zuijlekom from Ermelo, The Netherlands"
+  },
+  {
+   "n": 1,
+   "title": "File:Seagate Microdrive Actuator, Arm, Read Write Head and Platter (8572334395).png",
+   "license": "CC BY-SA 2.0",
+   "artist": "Dennis van Zuijlekom from Ermelo, The Netherlands"
+  },
+  {
+   "n": 2,
+   "title": "File:Seagate Microdrive Actuator, Arm, Read Write Head and Platter (8572304253).png",
+   "license": "CC BY-SA 2.0",
+   "artist": "Dennis van Zuijlekom from Ermelo, The Netherlands"
+  }
+ ],
+ "psu": [
+  {
+   "n": 0,
+   "title": "File:ATX Computer power supply unit.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Dmitry Makeev"
+  },
+  {
+   "n": 1,
+   "title": "File:Full modular ATX power supply unit.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Project Kei"
+  },
+  {
+   "n": 2,
+   "title": "File:Power Supply ATX-450PNF.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Victor Korniyenko"
+  },
+  {
+   "n": 3,
+   "title": "File:ATX PS downside2.jpg",
+   "license": "Public domain",
+   "artist": "Baran Ivo"
+  }
+ ]
+}
