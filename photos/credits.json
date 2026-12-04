@@ -1,1 +1,189 @@
-{}
+{
+ "ram-dimm": {
+  "file": "photos/ram-dimm.jpg",
+  "cap": "A DDR4 desktop DIMM (288 pins). The notch position stops it fitting a DDR5 slot.",
+  "title": "File:16 GiB-DDR4-RAM-Riegel RAM019FIX Small Crop 90 PCNT.png",
+  "artist": "PantheraLeo1359531",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:16_GiB-DDR4-RAM-Riegel_RAM019FIX_Small_Crop_90_PCNT.png",
+  "w": 23294,
+  "h": 5661
+ },
+ "m2-ssd": {
+  "file": "photos/m2-ssd.jpg",
+  "cap": "An M.2 2280 NVMe SSD. NVMe runs over PCIe lanes, several times faster than SATA.",
+  "title": "File:Samsung 980 PRO PCIe 4.0 NVMe SSD 1TB-top PNr\u00b00915.jpg",
+  "artist": "D-Kuru",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Samsung_980_PRO_PCIe_4.0_NVMe_SSD_1TB-top_PNr%C2%B00915.jpg",
+  "w": 3691,
+  "h": 1318
+ },
+ "sata": {
+  "file": "photos/sata.jpg",
+  "cap": "A 2.5-inch hard drive with the thin SATA data cable (left) and the wider SATA power connector.",
+  "title": "File:Serial ATA hard disk connected.jpg",
+  "artist": "Thomas Rosenau, User:Pumbaa80",
+  "license": "CC BY-SA 2.5",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Serial_ATA_hard_disk_connected.jpg",
+  "w": 2343,
+  "h": 2136
+ },
+ "atx-24": {
+  "file": "photos/atx-24.jpg",
+  "cap": "The 24-pin ATX main power connector that plugs into the motherboard.",
+  "title": "File:24-pin ATX power plug from a Seasonic PSU 20131105.jpg",
+  "artist": "Dsimic",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:24-pin_ATX_power_plug_from_a_Seasonic_PSU_20131105.jpg",
+  "w": 800,
+  "h": 593
+ },
+ "cpu-socket": {
+  "file": "photos/cpu-socket.jpg",
+  "cap": "An Intel LGA socket. The pins are in the socket, and the lever and load plate clamp the CPU down.",
+  "title": "File:LGA Socket 1366.jpg",
+  "artist": "Appaloosa",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:LGA_Socket_1366.jpg",
+  "w": 1024,
+  "h": 1064
+ },
+ "fiber": {
+  "file": "photos/fiber.jpg",
+  "cap": "Fiber connectors: duplex LC (left, small) and SC (right, square push-pull).",
+  "title": "File:Lc-sc-fiber-connectors.jpg",
+  "artist": "",
+  "license": "CC BY-SA 3.0",
+  "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Lc-sc-fiber-connectors.jpg",
+  "w": 1002,
+  "h": 969
+ },
+ "usb-c": {
+  "file": "photos/usb-c.jpg",
+  "cap": "USB-C plugs are reversible. The shape doesn't tell you the speed or whether it carries video.",
+  "title": "File:Two USB-C connectors being held.jpg",
+  "artist": "Logant547",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Two_USB-C_connectors_being_held.jpg",
+  "w": 2461,
+  "h": 3281
+ },
+ "video-ports": {
+  "file": "photos/video-ports.jpg",
+  "cap": "Graphics card outputs: DisplayPort, HDMI and the older DVI.",
+  "title": "File:EVGA 02G-P4-2966-KR outputs 20150129.jpg",
+  "artist": "MiNe",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:EVGA_02G-P4-2966-KR_outputs_20150129.jpg",
+  "w": 3240,
+  "h": 2160
+ },
+ "punchdown": {
+  "file": "photos/punchdown.jpg",
+  "cap": "A punchdown tool with 110 and Krone blades seats wires into jacks and blocks and trims the excess.",
+  "title": "File:Punch-down-tool-Krone-and-110-0a.jpg",
+  "artist": "Adamantios",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Punch-down-tool-Krone-and-110-0a.jpg",
+  "w": 2816,
+  "h": 2112
+ },
+ "crimper": {
+  "file": "photos/crimper.jpg",
+  "cap": "An RJ45/RJ11 crimper presses the plug's contacts into the wires.",
+  "title": "File:Crimpt\u00e5ng f\u00f6r modul\u00e4r kontakt RJ11 och RJ45 Crimping pliers.jpg",
+  "artist": "No machine-readable author provided. Magma assumed (based on copyright claims).",
+  "license": "CC BY-SA 3.0",
+  "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Crimpt%C3%A5ng_f%C3%B6r_modul%C3%A4r_kontakt_RJ11_och_RJ45_Crimping_pliers.jpg",
+  "w": 1995,
+  "h": 1128
+ },
+ "toner-probe": {
+  "file": "photos/toner-probe.jpg",
+  "cap": "A tone generator (right) and probe (left). Clip the generator to one end and listen for the tone at the other.",
+  "title": "File:Tone-generator-and-wire-tracker-0a.jpg",
+  "artist": "Adamantios",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Tone-generator-and-wire-tracker-0a.jpg",
+  "w": 2816,
+  "h": 2112
+ },
+ "multimeter": {
+  "file": "photos/multimeter.jpg",
+  "cap": "A digital multimeter measures voltage, resistance and continuity.",
+  "title": "File:2017 Cyfrowy miernik uniwersalny.jpg",
+  "artist": "Jacek Halicki",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2017_Cyfrowy_miernik_uniwersalny.jpg",
+  "w": 3882,
+  "h": 2794
+ },
+ "esd": {
+  "file": "photos/esd.jpg",
+  "cap": "An anti-static wrist strap. Clip it to bare metal on the case or a grounded mat.",
+  "title": "File:Antistatic wrist strap.jpg",
+  "artist": "Kms",
+  "license": "CC BY 3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Antistatic_wrist_strap.jpg",
+  "w": 3072,
+  "h": 2304
+ },
+ "toner": {
+  "file": "photos/toner.jpg",
+  "cap": "A laser toner cartridge. The green roller is the photosensitive drum built into this cartridge.",
+  "title": "File:Samsung laser toner cartridge front view.jpg",
+  "artist": "W.carter",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Samsung_laser_toner_cartridge_front_view.jpg",
+  "w": 4767,
+  "h": 2449
+ },
+ "patch-panel": {
+  "file": "photos/patch-panel.jpg",
+  "cap": "Rack-mounted switches and patch panels. Desk cables land on the panel; short patch cords connect to switch ports.",
+  "title": "File:19-inch rackmount Ethernet switches and patch panels.jpg",
+  "artist": "Dsimic",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:19-inch_rackmount_Ethernet_switches_and_patch_panels.jpg",
+  "w": 1280,
+  "h": 960
+ },
+ "tpm": {
+  "file": "photos/tpm.jpg",
+  "cap": "A plug-in TPM module on the motherboard's TPM header.",
+  "title": "File:TPM Asus.jpg",
+  "artist": "FxJ",
+  "license": "Public domain",
+  "license_url": "",
+  "page": "https://commons.wikimedia.org/wiki/File:TPM_Asus.jpg",
+  "w": 830,
+  "h": 705
+ },
+ "psu": {
+  "file": "photos/psu.jpg",
+  "cap": "An ATX power supply with its cables: 24-pin main, CPU, PCIe, SATA and Molex.",
+  "title": "File:Power Supply ATX-450PNF.jpg",
+  "artist": "Victor Korniyenko",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Power_Supply_ATX-450PNF.jpg",
+  "w": 2272,
+  "h": 1704
+ }
+}
