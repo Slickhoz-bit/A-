@@ -2,6 +2,10 @@ name: Build Android app
 
 on:
   push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
     tags: ["v*"]
   workflow_dispatch:
 
@@ -32,13 +36,21 @@ jobs:
 
       - name: Work out the version
         id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             V="${GITHUB_REF_NAME#v}"
           else
-            V="$(python3 -c 'import json;print(json.load(open("version.json"))["version"])')"
+            V="$(tr -d '[:space:]' < android/version.txt)"
           fi
           echo "name=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release v$V already exists, so this run only builds a test APK."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Use the signing key from repo secrets, if set
         env:
@@ -66,8 +78,13 @@ jobs:
           path: A-Plus-Study-Bench-${{ steps.v.outputs.name }}.apk
 
       - name: Publish the release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.v.outputs.exists != 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.v.outputs.name }}
+          target_commitish: ${{ github.sha }}
+          name: A+ Study Bench ${{ steps.v.outputs.name }}
           files: A-Plus-Study-Bench-${{ steps.v.outputs.name }}.apk
-          generate_release_notes: true
+          body: |
+            Install: download the APK below on your Android phone and open it.
+            Updating: install it over the old version. Your progress is kept.

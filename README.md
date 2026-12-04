@@ -24,7 +24,7 @@ The app is a small native shell (`android/`) that shows the study site full scre
 
 ### Building a new APK
 
-Push a tag such as `v1.0.1`. The **Build Android app** workflow builds a signed APK and attaches it to a new release, and installed apps will offer it. You can also run the workflow by hand from the Actions tab.
+Change the number in `android/version.txt` (for example to `1.0.1`) and commit to `main`. The **Build Android app** workflow builds a signed APK and publishes it as release `v1.0.1`, and installed apps will offer it. Pushing a tag such as `v1.0.1` does the same. Only bump this when the Android shell changes: study content reaches the app through the web update without a new APK.
 
 **Signing key:** `android/signing/release.jks` (password `aplusbench`) is committed so every build is signed with the same key, which Android needs to update in place. It's in a public repo, so anyone could sign an APK with it. Only install APKs from this repo's Releases page. To lock it down, add repo secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`; the workflow uses them when they're set. A different key means uninstalling the old app once, which erases its progress, so back up first.
 
