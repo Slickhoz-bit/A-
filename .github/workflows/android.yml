@@ -34,8 +34,9 @@ jobs:
 
       - name: Bundle the study page for offline first launch
         run: |
-          mkdir -p android/app/src/main/assets/www
+          mkdir -p android/app/src/main/assets/www/photos
           cp index.html android/app/src/main/assets/www/index.html
+          cp photos/*.jpg photos/*.png android/app/src/main/assets/www/photos/ 2>/dev/null || true
 
       - name: Work out the version
         id: v
